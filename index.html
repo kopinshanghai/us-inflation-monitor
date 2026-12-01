@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>美国通胀全景看板 · US Inflation Monitor</title>
+  <link rel="stylesheet" href="assets/styles.css?v=19" />
+  <script src="assets/echarts.min.js"></script>
+  <script src="data/inflation_data.js?v=19"></script>
+</head>
+<body class="scheme-cn">
+  <div class="wrap">
+    <!-- 1. Hero Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1>美国通胀全景看板 <span class="title-en">US Inflation Monitor</span></h1>
+        <div class="sub" id="heroSub">
+          最新 CPI：<strong id="metaLatestCpi">—</strong> · 最新 PCE：<strong id="metaLatestPce">—</strong> · 数据源：FRED / BLS / BEA / Fed · 更新于 <span id="metaUpdatedAt">—</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <select class="week-select" id="globalRangeSelect" aria-label="全局时间区间">
+          <option value="1Y">近 1 年 (1Y)</option>
+          <option value="3Y">近 3 年 (3Y)</option>
+          <option value="5Y" selected>近 5 年 (5Y)</option>
+          <option value="10Y">近 10 年 (10Y)</option>
+          <option value="MAX">全部历史 (MAX)</option>
+        </select>
+        <button class="btn" id="btnToggleScheme" title="切换热/冷涨跌配色">红热 / 绿冷</button>
+        <button class="btn" id="btnExportCsv">导出 CSV</button>
+        <button class="btn" id="btnExportJson">导出 JSON</button>
+        <button class="btn" id="btnPrintPdf">导出 PDF</button>
+      </div>
+    </header>
+
+    <!-- 2. Sticky Horizontal Pill Nav -->
+    <nav class="nav-tabs" id="navTabs" aria-label="模块切换">
+      <button class="tab-btn active" data-target="all">全部展开</button>
+      <button class="tab-btn" data-target="mod-overview">总览与动能</button>
+      <button class="tab-btn" data-target="mod-components">CPI分项与贡献</button>
+      <button class="tab-btn" data-target="mod-trend">底层趋势与黏性</button>
+      <button class="tab-btn" data-target="mod-expectations">通胀预期与定价</button>
+      <button class="tab-btn" data-target="mod-leading">传导链与先行指标</button>
+      <button class="tab-btn" data-target="mod-forecast">机构观点与预测</button>
+      <button class="tab-btn" data-target="sources-card">数据源与口径</button>
+    </nav>
+
+    <!-- 3. Executive Summary Box -->
+    <section class="exec-box" id="execBox">
+      <div class="exec-head">
+        <div class="exec-title">本期核心主线速览 <span class="en">Executive Summary</span> <span class="en" id="execPeriod" style="color:#1e40af;font-weight:600;margin-left:10px;"></span></div>
+        <span class="status-pill" id="execStatusPill">FRED 45/45 正常</span>
+      </div>
+      <div class="exec-grid" id="execGrid">
+        <!-- Populated dynamically from live data -->
+      </div>
+    </section>
+
+    <!-- 4. 4x2 KPI Grid -->
+    <section class="kpi-grid" id="kpiGrid">
+      <!-- 8 KPI cards rendered dynamically -->
+    </section>
+
+    <!-- 5. Module 1: Overview & Momentum -->
+    <section class="card module-card" id="mod-overview">
+      <div class="card-header">
+        <h2>总体与核心通胀走势 <span class="en">Headline, Core &amp; Short-Term Momentum</span></h2>
+        <div class="card-actions">
+          <div class="seg-inline" id="momentumSeriesSelector">
+            <button class="range-pill active" data-sid="CPILFESL">Core CPI</button>
+            <button class="range-pill" data-sid="PCEPILFE">Core PCE</button>
+            <button class="range-pill" data-sid="CPIAUCSL">Headline CPI</button>
+            <button class="range-pill" data-sid="CUSR0000SASL2RS">Supercore</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="headline-bar" id="overviewHeadline">正在加载核心通胀动态摘要…</div>
+
+      <div class="chart-grid-2">
+        <div class="chart-box">
+          <div class="chart-head">
+            <div class="chart-title">美国 CPI 与 PCE 同比走势 (%) · Fed 2% Target</div>
+          </div>
+          <div class="chart-canvas" id="chart-overview-yoy"></div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-head">
+            <div class="chart-title" id="momentumChartTitle">Core CPI 短期年化动能 (3M / 6M SAAR %)</div>
+          </div>
+          <div class="chart-canvas" id="chart-overview-momentum"></div>
+        </div>
+      </div>
+
+      <div class="chart-box" style="margin-top: 14px;">
+        <div class="chart-head">
+          <div class="chart-title" id="heatmapChartTitle">CPI 主要分项月度环比热力矩阵（当年 · 红涨绿跌 · 可折叠层级）</div>
+          <div class="card-actions">
+            <div class="seg-inline" id="heatmapTreeBtns">
+              <button class="range-pill active" id="btnHeatmapDefault5">默认 5 层</button>
+              <button class="range-pill" id="btnHeatmapExpandAll">全部展开</button>
+              <button class="range-pill" id="btnHeatmapCollapseSub">仅看大类</button>
+            </div>
+            <div class="legend-inline">
+              <span><i class="dot-cool"></i>环比下跌 (&lt;0)</span>
+              <span><i class="dot-mid"></i>持平 (0)</span>
+              <span><i class="dot-hot"></i>环比上涨 (&gt;0)</span>
+            </div>
+          </div>
+        </div>
+        <div class="hm-wrap" id="chart-overview-heatmap"></div>
+        <div class="year-selector-bar" id="heatmapYearBar"></div>
+      </div>
+
+      <div class="meta-row">
+        口径说明：3M/6M 年化（SAAR）由季调指数 3 个月/6 个月复利折年计算；热力矩阵括号内为官方 BLS CPI-U Relative Importance（2025-12 口径）权重并按权重降序排列（含子项嵌套，非互斥加总）；2025-10 因官方 BLS 指数缺数，相关分项 2026-10 同比按严格口径留空不插值。
+      </div>
+    </section>
+
+    <!-- 6. Module 2: CPI Components & Attribution -->
+    <section class="card module-card" id="mod-components">
+      <div class="card-header">
+        <h2>CPI 分项拆解与核心环比贡献 <span class="en">CPI Components &amp; Core MoM Attribution</span></h2>
+        <div class="card-actions">
+          <input type="search" id="componentSearch" class="search-inline" placeholder="筛选分项（房租、汽车、医疗）…" />
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-head">
+          <div class="chart-title">核心 CPI 月度环比贡献拆解（百分点 pp · 黑线为实际 Core CPI 环比）</div>
+          <div class="pill-checks" id="attrToggles">
+            <label class="pill-check active"><input type="checkbox" value="shelter" checked /> 房租 44.6%</label>
+            <label class="pill-check active"><input type="checkbox" value="supercore" checked /> 超级核心 31.0%</label>
+            <label class="pill-check active"><input type="checkbox" value="vehicles" checked /> 汽车 7.5%</label>
+            <label class="pill-check active"><input type="checkbox" value="other_goods" checked /> 其他核心商品</label>
+            <label class="pill-check active"><input type="checkbox" value="residual" checked /> 残差</label>
+          </div>
+        </div>
+        <div class="chart-canvas" id="chart-core-attribution"></div>
+      </div>
+
+      <div class="section-subhead">
+        <span>CPI 核心与非核心分项全景监测表（SA 季调 · 点击任意行实时下钻走势）</span>
+      </div>
+      <div class="table-scroll">
+        <table class="overview-table" id="componentsTable">
+          <thead>
+            <tr>
+              <th>分项指标</th>
+              <th class="num">核心权重</th>
+              <th class="num">最新 MoM</th>
+              <th class="num">前月 MoM</th>
+              <th class="num">3M 年化</th>
+              <th class="num">6M 年化</th>
+              <th class="num">最新 YoY</th>
+              <th class="num">15–19 月均</th>
+              <th class="num">5年分位 (YoY)</th>
+            </tr>
+          </thead>
+          <tbody id="componentsTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="chart-box" style="margin-top: 14px;">
+        <div class="chart-head">
+          <div class="chart-title" id="drilldownTitle">核心 CPI (CPILFESL) · 历史动能下钻</div>
+          <div class="dd-inline-stats" id="drilldownStats"></div>
+        </div>
+        <div class="chart-canvas" id="chart-component-drilldown"></div>
+        <div class="meta-row" id="drilldownNote" style="margin-top: 8px;">点击上方表格任意行，即可切换该分项的历史走势与疫情前基线对比。</div>
+      </div>
+    </section>
+
+    <!-- 7. Module 3: Underlying Trend & Stickiness -->
+    <section class="card module-card" id="mod-trend">
+      <div class="card-header">
+        <h2>美联储底层趋势与黏性通胀 <span class="en">Underlying Trend &amp; Stickiness</span></h2>
+      </div>
+
+      <div class="metrics-strip" id="trendMetricsStrip">
+        <!-- Metric pills with 5Y percentile bar -->
+      </div>
+
+      <div class="chart-grid-2">
+        <div class="chart-box">
+          <div class="chart-head">
+            <div class="chart-title">克利夫兰联储中位数 &amp; 16% 截尾均值 CPI (1M 年化 %)</div>
+          </div>
+          <div class="chart-canvas" id="chart-trend-cleveland"></div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-head">
+            <div class="chart-title">达拉斯联储截尾均值 PCE vs 核心 PCE (%)</div>
+          </div>
+          <div class="chart-canvas" id="chart-trend-dallas"></div>
+        </div>
+      </div>
+
+      <div class="chart-box" style="margin-top: 14px;">
+        <div class="chart-head">
+          <div class="chart-title">亚特兰大联储黏性价格 CPI（含/剔除房租）vs 弹性价格 CPI (12M 同比 %)</div>
+        </div>
+        <div class="chart-canvas" id="chart-trend-atlanta"></div>
+      </div>
+
+      <div class="meta-row">
+        方法论说明：中位数与截尾均值（Trimmed-Mean）剔除双尾极端波动分项，能过滤单月机票/二手车噪音；黏性 CPI 反映调价频率低的部门对长期通胀的锚定预期。
+      </div>
+    </section>
+
+    <!-- 8. Module 4: Inflation Expectations & Market Pricing -->
+    <section class="card module-card" id="mod-expectations">
+      <div class="card-header">
+        <h2>通胀预期、市场定价与实际利率 <span class="en">Expectations, Breakeven &amp; Real Rates</span></h2>
+        <div class="card-actions">
+          <div class="seg-inline" id="breakevenFreqSelector">
+            <button class="range-pill active" data-freq="monthly">历史月频</button>
+            <button class="range-pill" data-freq="daily">近 1 年日频</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="metrics-strip" id="expMetricsStrip">
+        <!-- Metric pills with 5Y percentile bars -->
+      </div>
+
+      <div class="chart-grid-2">
+        <div class="chart-box">
+          <div class="chart-head">
+            <div class="chart-title">市场隐含通胀补偿（5Y / 10Y Breakeven &amp; 5Y5Y Forward %）</div>
+          </div>
+          <div class="chart-canvas" id="chart-exp-market"></div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-head">
+            <div class="chart-title">密歇根消费者 1Y 预期 vs 克利夫兰联储模型预期 (%)</div>
+          </div>
+          <div class="chart-canvas" id="chart-exp-survey"></div>
+        </div>
+      </div>
+
+      <div class="chart-box" style="margin-top: 14px;">
+        <div class="chart-head">
+          <div class="chart-title">货币政策限制性：联邦基金利率 vs 10Y TIPS 实际利率 vs 核心 PCE (%)</div>
+        </div>
+        <div class="chart-canvas" id="chart-exp-policy"></div>
+      </div>
+
+      <div class="meta-row">
+        口径说明：5Y5Y 远期通胀预期剥离了短期油价冲击，是美联储判断长期通胀预期是否脱锚的核心指标；当 10Y TIPS 实际利率显著高于中性水平，金融条件对通胀构成持续压制。
+      </div>
+    </section>
+
+    <!-- 9. Module 5: Transmission & Leading Indicators -->
+    <section class="card module-card" id="mod-leading">
+      <div class="card-header">
+        <h2>通胀传导链与先行指标 <span class="en">Transmission Pipeline &amp; Leading Indicators</span></h2>
+        <div class="card-actions">
+          <label class="pill-check active" id="leadShiftToggle">
+            <input type="checkbox" id="chkHousingShift" checked /> 房价领先 16 个月对齐
+          </label>
+        </div>
+      </div>
+
+      <div class="chart-grid-2">
+        <div class="chart-box">
+          <div class="chart-head">
+            <div class="chart-title">上游传导：PPI 最终需求 &amp; 核心 PPI vs Core CPI / PCE (YoY %)</div>
+          </div>
+          <div class="chart-canvas" id="chart-lead-ppi"></div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-head">
+            <div class="chart-title">工资传导：非农平均时薪同比 &amp; 3M年化 vs Supercore (%)</div>
+          </div>
+          <div class="chart-canvas" id="chart-lead-wage"></div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-head">
+            <div class="chart-title">能源传导：WTI 原油 ($/桶) vs CPI 能源同比 (%)</div>
+          </div>
+          <div class="chart-canvas" id="chart-lead-energy"></div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-head">
+            <div class="chart-title">房租领先：Case-Shiller 房价同比 vs CPI 房租 / OER (%)</div>
+          </div>
+          <div class="chart-canvas" id="chart-lead-housing"></div>
+        </div>
+      </div>
+
+      <div class="chart-box" style="margin-top: 14px;">
+        <div class="chart-head">
+          <div class="chart-title">租赁供给周期：美国多户住宅（5+户）开工 SAAR vs 在建规模（千套）</div>
+        </div>
+        <div class="chart-canvas" id="chart-lead-supply"></div>
+      </div>
+
+      <div class="watch-box" id="leadingWatchBox">
+        <strong>重点关注：</strong>重点跟踪 <strong>Case-Shiller 房价前移 16M 路径</strong> 与 <strong>多户住宅开工回落</strong> 对 2027 年房租黏性的滞后影响，以及 <strong>时薪增速能否维持在 3.5% 以下</strong> 压制超级核心服务通胀。
+      </div>
+    </section>
+
+    <!-- 10. Module 6: Weekly Institutional Views & Forecasts -->
+    <section class="card module-card" id="mod-forecast">
+      <div class="card-header">
+        <h2>机构观点与预测 <span class="en">Weekly Institutional Views &amp; Forecasts</span></h2>
+        <div class="card-actions">
+          <span class="inst-week-tag" id="instWeekTag">本周追踪：—</span>
+          <div class="seg-inline" id="instFilterBtns">
+            <button class="range-pill active" data-cat="all">全部机构</button>
+            <button class="range-pill" data-cat="official">官方与联储</button>
+            <button class="range-pill" data-cat="wallstreet">华尔街投行与资管</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="metrics-strip" id="instNowcastStrip"></div>
+
+      <div class="chart-box" style="margin-bottom: 14px;">
+        <div class="chart-head">
+          <div class="chart-title">机构核心 PCE 同比预测对比：2026 Q4 / 年底 vs 2027 年底 (%)</div>
+        </div>
+        <div class="chart-canvas" id="chart-inst-forecast" style="height: 270px;"></div>
+      </div>
+
+      <div class="inst-grid" id="instViewsGrid"></div>
+
+      <div class="table-scroll" style="margin-top: 14px;">
+        <table class="overview-table" id="instTable">
+          <thead>
+            <tr>
+              <th>机构</th>
+              <th>类别</th>
+              <th>更新日期</th>
+              <th>立场</th>
+              <th class="num">2026 Q4/底 核心PCE</th>
+              <th class="num">2027 底 核心PCE</th>
+              <th>美联储利率路径判断</th>
+            </tr>
+          </thead>
+          <tbody id="instTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="meta-row" id="instNoteRow" style="margin-top: 10px;"></div>
+    </section>
+
+    <!-- 11. Sources & Audit Appendix -->
+    <section class="card module-card" id="sources-card">
+      <div class="card-header">
+        <h2>数据源审计与更新说明 <span class="en">Data Sources &amp; Methodology</span></h2>
+        <div class="card-actions">
+          <button class="btn-light" id="btnCopyCmd">复制更新命令</button>
+        </div>
+      </div>
+
+      <div class="audit-meta" id="auditMeta">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="table-scroll">
+        <table class="sources-table">
+          <thead>
+            <tr>
+              <th>序列代码</th>
+              <th>指标名称</th>
+              <th>数据机构 / 交易所</th>
+              <th>覆盖区间</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody id="sourcesTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="sub-section-title" style="margin-top: 18px;">引用研报与机构来源披露 <span class="en" style="font-weight:400;color:#64748b;font-size:12px;">Cited Institutional Reports &amp; Official Models</span></div>
+      <div class="table-scroll">
+        <table class="sources-table">
+          <thead>
+            <tr>
+              <th>机构名称</th>
+              <th>类别</th>
+              <th>引用报告 / 模型名称</th>
+              <th>发布日期</th>
+              <th>来源链接</th>
+            </tr>
+          </thead>
+          <tbody id="reportsTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="meta-row">
+        本看板遵循<strong>权威取新标准</strong>：仅采信官方机构（FRED、BLS、BEA、美联储、EIA、财政部）与合规交易所行情（NYMEX/CME），同口径下自动按发布/交易日期取最新读数。每周六 10:00 自动更新并发布至公网，页面自动拉取最新数据，无需手动刷新。
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">已复制到剪贴板</div>
+  <script src="assets/app.js?v=19"></script>
+</body>
+</html>
