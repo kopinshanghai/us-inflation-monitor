@@ -1,34 +1,34 @@
 {
   "week_label": "2026-W49",
-  "as_of": "2026-12-01",
+  "as_of": "2026-12-05",
   "note": "仅收录官方央行/联储模型与头部华尔街投行/资管公开发布的最新周度观点与量化预测，每周六 10:00 自动更新并完整披露研报来源。",
   "nowcast_highlights": [
     {
       "label": "克利夫兰联储 11月 CPI 即时预测",
-      "value": "3.79%",
-      "sub": "MoM +0.00% · Q4年化 4.28%",
-      "date": "2026-11-30",
+      "value": "3.73%",
+      "sub": "MoM -0.06% · 12月MoM +0.40%",
+      "date": "2026-12-04",
       "source": "Cleveland Fed"
     },
     {
       "label": "克利夫兰联储 11月 核心CPI 预测",
       "value": "2.87%",
-      "sub": "Q4年化 3.40% · 黏性缓降",
-      "date": "2026-11-30",
+      "sub": "MoM +0.21% · Q4年化 3.40%",
+      "date": "2026-12-04",
       "source": "Cleveland Fed"
     },
     {
       "label": "克利夫兰联储 11月 核心PCE 预测",
       "value": "3.38%",
-      "sub": "11月总体PCE 3.78% · Q4核心3.54%",
-      "date": "2026-11-30",
+      "sub": "MoM +0.27% · Q4核心 3.54%",
+      "date": "2026-12-04",
       "source": "Cleveland Fed"
     },
     {
       "label": "2027年底 核心PCE 机构共识区间",
       "value": "2.4%–2.6%",
       "sub": "FOMC SEP / SPF 均为 2.50%",
-      "date": "2026-11",
+      "date": "2026-12",
       "source": "Fed / Wall St."
     }
   ],
@@ -41,17 +41,17 @@
       "category_label": "官方高频模型",
       "stance": "neutral_hawk",
       "stance_label": "中性偏鹰",
-      "date": "2026-11-30",
-      "report_title": "Inflation Nowcasting — November 2026 & Q4 2026 Estimates",
+      "date": "2026-12-04",
+      "report_title": "Inflation Nowcasting — November & December 2026 Estimates",
       "core_pce_2026": 3.38,
       "core_pce_2027": null,
-      "cpi_near": "11月 CPI 3.79% / 核心CPI 2.87%",
-      "fed_call": "数据依赖（实时跟踪）",
-      "summary": "受汽油零售价回落带动，模型预计 11 月总体 CPI 环比持平（+0.00%），但基数与服务黏性使 11 月核心 PCE 同比仍处 3.38% 高位，Q4 核心 PCE 季调年化报 3.54%。",
+      "cpi_near": "11月 CPI 3.73% (-0.06% MoM) / 核心 2.87%",
+      "fed_call": "数据依赖（12月环比预计反弹）",
+      "summary": "最新日频模型将 11 月总体 CPI 环比下修至 -0.06%（同比 3.73%），核心 CPI 环比 +0.21%（同比 2.87%）；但预计 12 月总体 CPI 环比反弹至 +0.40%，核心 PCE 仍处 3.38% 高位（Q4 年化 3.54%）。",
       "key_points": [
-        "11月总体 CPI 环比 ~0.00%、同比 3.79%；核心 CPI 同比 2.87%",
-        "11月总体 PCE 环比 ~+0.14%、同比 3.78%；核心 PCE 同比 3.38%",
-        "2026 Q4 季调年化：CPI 4.28%、核心 CPI 3.40%、核心 PCE 3.54%"
+        "11月预测：CPI 环比 -0.06% / 同比 3.73%；核心 CPI 环比 +0.21% / 同比 2.87%",
+        "11月 PCE 环比 +0.10% / 同比 3.75%；核心 PCE 环比 +0.27% / 同比 3.38%",
+        "12月前瞻：CPI 环比 +0.40%、核心 CPI +0.24%、核心 PCE +0.28%；Q4 总体 CPI 年化 4.09%"
       ],
       "source_url": "https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting"
     },
@@ -69,7 +69,7 @@
       "core_pce_2027": 2.5,
       "cpi_near": "2026 总体PCE 3.7% → 2027 2.3%",
       "fed_call": "维持限制性立场直至核心回落",
-      "summary": "9 月 FOMC 经济预测摘要（SEP）将 2026 年 Q4/Q4 核心 PCE 中位数小幅上调至 3.4%（前值 3.3%），总体 PCE 上调至 3.7%，同时维持 2027 年核心 PCE 回落至 2.5% 的路径判断。",
+      "summary": "9 月 FOMC 经济预测摘要（SEP）将 2026 年 Q4/Q4 核心 PCE 中位数小幅上调至 3.4%（前值 3.3%），总体 PCE 上调至 3.7%，同时维持 2027 年核心 PCE 回落至 2.5% 的路径判断（下期 SEP 将于 12 月议息会议更新）。",
       "key_points": [
         "2026 Q4/Q4 核心 PCE 中位数 3.4%（较 6 月上调 0.1pct）",
         "2027 Q4/Q4 核心 PCE 中位数 2.5%（维持不变），逐步向 2% 靠拢",
@@ -105,19 +105,19 @@
       "en": "Goldman Sachs Research",
       "category": "wallstreet",
       "category_label": "华尔街投行",
-      "stance": "dovish",
-      "stance_label": "温和降温",
-      "date": "2026-11 下旬",
-      "report_title": "US Economics Research — 2027 Macro & Inflation Outlook",
+      "stance": "neutral_hawk",
+      "stance_label": "中性偏鹰",
+      "date": "2026-12 初",
+      "report_title": "US Economics Research — Weekly Inflation & FOMC Path Outlook (Dec 2026)",
       "core_pce_2026": 3.0,
       "core_pce_2027": 2.4,
-      "cpi_near": "2026 Q4 核心PCE ~3.0%",
-      "fed_call": "冲击消退后无需激进收紧",
-      "summary": "高盛认为 2026 年中东地缘能源冲击与关税传导属于阶段性扰动，预计 Q4 核心 PCE 同比在 3.0% 左右见顶，随着供给与基数效应消退，2027 年底核心 PCE 将温和回落至 2.4%。",
+      "cpi_near": "2026 Q4 核心PCE ~3.0% → 2027底 2.4%",
+      "fed_call": "12月+25bp，2027初再加1次至 4.25%–4.50%",
+      "summary": "高盛在 12 月初周报中指出，受近期偏热通胀读数影响，预计美联储 12 月加息 25bp 并在 2027 年初（如 3 月）再加息一次至 4.25%–4.50%；但美债利率走高与美元走强已显著收紧金融条件，2027 年底核心 PCE 仍望回落至 2.4%。",
       "key_points": [
-        "基准预测：2026 Q4 核心 PCE 同比约 3.0%，2027 年底降至 2.4%",
-        "关税与能源冲击的脉冲效应正在消化，核心通胀趋势仍向下",
-        "劳动力市场韧性叠加核心降温，美联储政策调整将更偏微调而非激进加息"
+        "政策路径：预计 12 月 FOMC 加息 25bp，2027 年初再加一次，终端利率 4.25%–4.50%",
+        "基准通胀预测：2026 Q4 核心 PCE 同比约 3.0%，2027 年底温和回落至 2.4%",
+        "高盛美国金融条件指数（FCI）近期明显收紧，将对 2027 年增长与通胀形成降温拖累"
       ],
       "source_url": "https://www.goldmansachs.com/insights/goldman-sachs-research"
     },
@@ -129,17 +129,17 @@
       "category_label": "华尔街投行",
       "stance": "hawkish",
       "stance_label": "偏鹰",
-      "date": "2026-11 下旬",
-      "report_title": "J.P. Morgan Global Research — US Inflation & Fed Policy Outlook (Late 2026)",
+      "date": "2026-12 初",
+      "report_title": "J.P. Morgan Global Research — US Weekly Prospects & Fed Hike Path (Dec 2026)",
       "core_pce_2026": 3.4,
       "core_pce_2027": null,
       "cpi_near": "2026年底 核心PCE 上修至 3.4%",
-      "fed_call": "2027年初或仍需 25bp 加息",
-      "summary": "摩根大通强调油气商品供给冲击与强劲商品需求使美国通胀惯性超出预期，已将年底核心 PCE 预测上调至 3.4%，认为美联储需维持更紧姿态并可能在 2027 年初追加 25bp 加息。",
+      "fed_call": "12月/1月/3月连续3次+25bp至 4.50%–4.75%",
+      "summary": "摩根大通首席经济学家 Michael Feroli 团队维持鲜明鹰派立场，预计美联储将在 2026 年 12 月、2027 年 1 月与 3 月连续三次各加息 25bp（峰值 4.50%–4.75%），以捍卫抗通胀公信力并应对能源、关税与 AI 资本开支叠加的价格黏性。",
       "key_points": [
-        "上调 2026 年底核心 PCE 同比预测至 3.4%",
-        "能源外溢、局部瓶颈与商品需求韧性强化通胀黏性",
-        "预计美联储需在 2027 年初继续小幅收紧（+25bp）以彻底压制通胀"
+        "利率预测：2026年12月、2027年1月、3月连续三次各加息 25bp，峰值 4.50%–4.75%",
+        "维持 2026 年底核心 PCE 同比 3.4% 的高位预测",
+        "强调在增长韧性与强劲商品/能源需求下，美联储需主动收紧以锚定预期"
       ],
       "source_url": "https://www.jpmorgan.com/insights/global-research"
     },
@@ -151,17 +151,17 @@
       "category_label": "华尔街投行",
       "stance": "neutral",
       "stance_label": "中性",
-      "date": "2026-11 下旬",
-      "report_title": "Morgan Stanley 2027 US Economic Outlook — Moderate Growth & Sticky Disinflation",
+      "date": "2026-12 初",
+      "report_title": "Morgan Stanley Global Macro Strategy — Sticky Disinflation & AI Capex (Dec 2026)",
       "core_pce_2026": 3.2,
       "core_pce_2027": 2.6,
       "cpi_near": "核心PCE 3.2% → 2027底 2.6%",
-      "fed_call": "2027年初完成校准后按兵不动",
-      "summary": "摩根士丹利预计核心 PCE 将从约 3.2% 缓慢降至 2027 年底的 2.6%，但仍将持续高于 2% 目标；美国经济步入约 2.5% 的温和增长期，美联储在 2027 年初完成利率校准后将进入观望平台期。",
+      "fed_call": "2027年初完成校准后进入平台期",
+      "summary": "摩根士丹利指出美国经济在油价与通胀波动中仍具韧性，AI 基础设施多年期投资支撑需求，核心 PCE 将由 3.2% 缓降至 2027 年底的 2.6%；预计美联储在 2027 年初完成利率校准后进入观望平台期。",
       "key_points": [
-        "基准路径：核心 PCE 由 ~3.2% 缓降至 2027 年底的 2.6%",
-        "关税与 AI 基础设施局部价格压力逐步冷却，但服务黏性仍在",
-        "预计美联储 2027 年初结束短期校准后维持利率不变"
+        "基准路径：核心 PCE 由 ~3.2% 缓降至 2027 年底的 2.6%，仍高于 2% 目标",
+        "油价波动与 AI 基础设施投资并存，去通胀斜率偏缓",
+        "资产配置建议侧重高质量资产、实物资产与稳健资产负债表"
       ],
       "source_url": "https://www.morganstanley.com/insights"
     },
@@ -173,17 +173,17 @@
       "category_label": "华尔街投行",
       "stance": "hawkish",
       "stance_label": "偏鹰",
-      "date": "2026-11 下旬",
-      "report_title": "BofA Global Research — US Inflation & Rates Strategy (2027 Outlook)",
+      "date": "2026-12 初",
+      "report_title": "BofA Global Research — US Inflation & Rates Weekly (Dec 2026)",
       "core_pce_2026": null,
       "core_pce_2027": null,
-      "cpi_near": "结构性服务与房租维持高位",
-      "fed_call": "2027年初或推升利率至 4.50%–4.75%",
-      "summary": "美银全球研究指出，房租、黏性服务、联邦财政赤字与贸易结构调整使通胀难以迅速回归 2% 区间，立场显著偏鹰，预计美联储至 2027 年初可能继续加息至 4.50%–4.75% 平台。",
+      "cpi_near": "名义GDP与黏性服务维持高位",
+      "fed_call": "12月+25bp，2027初继续加息至 4.50%–4.75%",
+      "summary": "美银全球研究 12 月初周评维持偏鹰判断：强劲的名义 GDP 增长、消费韧性及偏紧的劳动力市场令核心服务通胀难降，若美联储过早停手存在“落后于曲线”风险，预计 12 月及 2027 年初将继续加息。",
       "key_points": [
-        "结构性驱动（房租、核心服务、财政赤字与贸易摩擦）支撑通胀中枢",
-        "去通胀“最后一公里”阻力较大，回归 2.2% 以下尚需时日",
-        "预计美联储 2027 年初可能继续小幅加息，终端利率看至 4.50%–4.75%"
+        "名义增长强劲 + 房租与核心服务黏性，推高通胀底部中枢",
+        "预计美联储 12 月加息 25bp，2027 年初继续季度性收紧至 4.50%–4.75%",
+        "警示若过早暂停紧缩，美联储可能面临落后于通胀曲线的风险"
       ],
       "source_url": "https://business.bofa.com/en-us/content/global-research.html"
     },
@@ -195,17 +195,17 @@
       "category_label": "全球资管",
       "stance": "dovish",
       "stance_label": "偏鸽 / 逆市场",
-      "date": "2026-11 下旬",
-      "report_title": "BlackRock Investment Institute — Weekly Market Commentary (Late Nov 2026)",
+      "date": "2026-12 初",
+      "report_title": "BlackRock Investment Institute — Weekly Market Commentary (Dec 2026)",
       "core_pce_2026": null,
       "core_pce_2027": null,
-      "cpi_near": "能源冲击见顶，2027 总体与核心同步降温",
-      "fed_call": "12月加息25bp已定价，市场高估2027加息次数",
-      "summary": "贝莱德周评指出，近期油价与柴油等能源冲击已见顶，随着油价企稳及关税一次性传导消退，2027 年美国通胀将进一步回落；市场对未来 12 个月 2–3 次加息的定价过度，看好中短端美债配置价值。",
+      "cpi_near": "能源冲击见顶，2027 转为 -0.8pct 通缩拖累",
+      "fed_call": "12月+25bp，2027 H1最多再加1次（低于市场定价）",
+      "summary": "贝莱德 12 月初周评量化指出，能源对美国总体通胀的拉动正从 9 月峰值 +1.5 个百分点逆转为 2027 年底约 -0.8 个百分点的拖累；认可 12 月加息 25bp，但认为市场对未来 12 个月 3 次加息的定价过度，继续超配中短端美债。",
       "key_points": [
-        "能源脉冲见顶 + 增长由 2.4% 放缓至 ~2.0%，2027 年通胀将持续降温",
-        "认可 12 月加息 25bp 为基准，但认为市场高估了 2027 年紧缩空间",
-        "策略上超配中短端美国国债，把握利率重估后的票息与防御价值"
+        "能源分项由 9 月峰值拉动 +1.5pct 逆转为 2027 年底拖累约 -0.8pct",
+        "预计 12 月加息 25bp 后，2027 上半年最多再加息 1 次，显著低于市场 3 次定价",
+        "2027 年美国 GDP 增速料放缓至 1.9%–2.0%，继续战术超配中短端美国国债"
       ],
       "source_url": "https://www.blackrock.com/corporate/insights/blackrock-investment-institute"
     }
