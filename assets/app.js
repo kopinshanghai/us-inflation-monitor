@@ -1067,19 +1067,22 @@
                 symbol: "none",
                 lineStyle: { color: "#059669", type: "dashed", width: 1.5 },
                 label: {
-                  formatter: `疫情前 ${preYoy.toFixed(2)}%`,
-                  position: "end",
-                  distance: 6,
+                  formatter: `疫情前均值 ${preYoy.toFixed(2)}%`,
+                  position: "insideStartTop",
+                  distance: 4,
                   fontSize: 9.5,
                   color: "#047857",
                   fontWeight: 600,
+                  backgroundColor: "rgba(255, 255, 255, 0.88)",
+                  padding: [1, 4],
+                  borderRadius: 3,
                 },
                 data: [{ yAxis: preYoy }],
               }
             : undefined,
       },
       { name: "3M 年化", data: pts.map((p) => p.saar_3m), itemStyle: { color: COLORS.red }, lineStyle: { width: 2.0 } },
-      { name: "6M 年化", data: pts.map((p) => p.saar_6m), itemStyle: { color: COLORS.purple }, lineStyle: { width: 2.0, type: "dashed" } },
+      { name: "6M 年化", data: pts.map((p) => p.saar_6m), itemStyle: { color: COLORS.purple }, lineStyle: { width: 2.0 } },
     ];
     getChart("chart-component-drilldown").setOption(
       baseChartOption({
@@ -1089,8 +1092,6 @@
       }),
       true
     );
-    // Ensure right padding fits "疫情前 x.xx%" label cleanly
-    getChart("chart-component-drilldown").setOption({ grid: { right: 86 } });
 
     // Right Chart: Monthly MoM Bars vs Pre-COVID Mean ± 1σ Normal Band (selectable horizon)
     const validMomPts = s.points.filter((p) => p.mom !== null && p.mom !== undefined);
