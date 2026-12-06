@@ -268,7 +268,12 @@
       grid: {
         left: 52,
         right: dualY ? 56 : targetLine !== null ? 86 : 18,
-        top: series.length >= 10 ? 78 : series.length >= 4 ? 64 : 52,
+        top:
+          series.length >= 10
+            ? 78
+            : series.length >= 4 || series.reduce((a, s) => a + (s.name ? s.name.length : 0), 0) > 34
+            ? 70
+            : 52,
         bottom: showZoom ? 48 : 28,
       },
       xAxis: {
