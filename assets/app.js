@@ -1229,8 +1229,8 @@
         targetLine: 2.0,
         series: [
           { name: "中位数 CPI (1M年化)", data: clv.aligned.MEDCPIM158SFRBCLE, itemStyle: { color: COLORS.blue }, lineStyle: { width: 2.5 } },
-          { name: "16% 截尾均值 CPI (1M年化)", data: clv.aligned.TRMMEANCPIM158SFRBCLE, itemStyle: { color: COLORS.teal }, lineStyle: { width: 2.1, type: "dashed" } },
-          { name: "核心 CPI (1M年化参考)", data: clv.aligned.CPILFESL, itemStyle: { color: "#94a3b8" }, lineStyle: { width: 1.4, type: "dotted" } },
+          { name: "16% 截尾均值 CPI (1M年化)", data: clv.aligned.TRMMEANCPIM158SFRBCLE, itemStyle: { color: COLORS.teal }, lineStyle: { width: 2.2 } },
+          { name: "核心 CPI (1M年化对比)", data: clv.aligned.CPILFESL, itemStyle: { color: "#64748b" }, lineStyle: { width: 1.6, type: "dashed" } },
         ],
       }),
       true
@@ -1244,9 +1244,9 @@
       { name: "截尾均值 PCE (12M同比)", data: dal.aligned.PCETRIM12M159SFRBDAL, itemStyle: { color: "#ea580c" }, lineStyle: { width: 2.6 } },
     ];
     if (getSeries("PCETRIM6M680SFRBDAL") && getSeries("PCETRIM6M680SFRBDAL").status === "ok") {
-      dalSeries.push({ name: "截尾均值 PCE (6M年化)", data: dal.aligned.PCETRIM6M680SFRBDAL, itemStyle: { color: COLORS.purple }, lineStyle: { width: 2.0, type: "dashed" } });
+      dalSeries.push({ name: "截尾均值 PCE (6M年化)", data: dal.aligned.PCETRIM6M680SFRBDAL, itemStyle: { color: COLORS.purple }, lineStyle: { width: 2.1 } });
     }
-    dalSeries.push({ name: "核心 PCE (12M同比参考)", data: dal.aligned.PCEPILFE, itemStyle: { color: "#64748b" }, lineStyle: { width: 1.6, type: "dotted" } });
+    dalSeries.push({ name: "核心 PCE (12M同比对比)", data: dal.aligned.PCEPILFE, itemStyle: { color: "#64748b" }, lineStyle: { width: 1.6, type: "dashed" } });
     getChart("chart-trend-dallas").setOption(
       baseChartOption({ dates: dal.dates, targetLine: 2.0, series: dalSeries }),
       true
