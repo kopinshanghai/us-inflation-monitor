@@ -1311,9 +1311,9 @@ body {
 .attr-groups {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 10px;
   margin-bottom: 10px;
-  padding: 9px 11px;
+  padding: 10px 12px;
   background: var(--surface-soft);
   border: 1px solid var(--border-soft);
   border-radius: 8px;
@@ -1321,9 +1321,14 @@ body {
 
 .attr-group-row {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.attr-group-row + .attr-group-row {
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-soft);
 }
 
 .attr-group-btn {
