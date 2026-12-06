@@ -1303,24 +1303,53 @@
       baseChartOption({
         dates: atl.dates,
         targetLine: 2.0,
+        showZoom: true,
         series: [
           { name: "核心黏性 CPI (12M同比)", data: atl.aligned.CORESTICKM159SFRBATL, itemStyle: { color: COLORS.blue }, lineStyle: { width: 2.6 } },
-          { name: "黏性 CPI 剔除房租 (12M)", data: atl.aligned.STICKCPIXSHLTRM159SFRBATL, itemStyle: { color: COLORS.purple }, lineStyle: { width: 2.1, type: "dashed" } },
-          { name: "弹性价格 CPI (12M同比)", data: atl.aligned.FLEXCPIM159SFRBATL, itemStyle: { color: "#ea580c" }, lineStyle: { width: 1.9 } },
+          { name: "黏性 CPI 剔除房租 (12M)", data: atl.aligned.STICKCPIXSHLTRM159SFRBATL, itemStyle: { color: COLORS.teal }, lineStyle: { width: 2.2 } },
+          { name: "弹性价格 CPI (12M对比)", data: atl.aligned.FLEXCPIM159SFRBATL, itemStyle: { color: "#ea580c" }, lineStyle: { width: 1.8, type: "dashed" } },
         ],
       }),
       true
     );
 
-    // Lower Right Chart: Sticky CPI Short-Term Momentum (1M Ann vs 12M YoY)
+    // Lower Right Chart: Sticky CPI Marginal Momentum — 1M Ann Bars (Red=Accelerating > 12M, Green=Cooling <= 12M) + 12M YoY Line
     const stkMom = alignSeries(["CORESTICKM158SFRBATL", "CORESTICKM159SFRBATL"], (p) => p.value);
+    const stkBarData = stkMom.dates.map((_, i) => {
+      const m1 = stkMom.aligned.CORESTICKM158SFRBATL[i];
+      const y12 = stkMom.aligned.CORESTICKM159SFRBATL[i];
+      if (m1 === null || m1 === undefined) return null;
+      const hot = y12 !== null && y12 !== undefined ? m1 > y12 : m1 > 2.0;
+      return {
+        value: m1,
+        itemStyle: {
+          color: hot ? "rgba(220, 38, 38, 0.72)" : "rgba(5, 150, 105, 0.72)",
+          borderRadius: m1 >= 0 ? [3, 3, 0, 0] : [0, 0, 3, 3],
+        },
+      };
+    });
     getChart("chart-trend-sticky-mom").setOption(
       baseChartOption({
         dates: stkMom.dates,
         targetLine: 2.0,
+        showZoom: true,
         series: [
-          { name: "核心黏性 CPI (12M同比)", data: stkMom.aligned.CORESTICKM159SFRBATL, itemStyle: { color: COLORS.blue }, lineStyle: { width: 2.6 } },
-          { name: "核心黏性 CPI (1M年化)", data: stkMom.aligned.CORESTICKM158SFRBATL, itemStyle: { color: COLORS.red }, lineStyle: { width: 1.9, type: "dashed" } },
+          {
+            name: "核心黏性 1M年化（红=高于12M加速 / 绿=低于减速）",
+            type: "bar",
+            barMaxWidth: 16,
+            data: stkBarData,
+            itemStyle: { color: "rgba(220, 38, 38, 0.72)" },
+            z: 2,
+          },
+          {
+            name: "核心黏性 CPI (12M同比)",
+            type: "line",
+            data: stkMom.aligned.CORESTICKM159SFRBATL,
+            itemStyle: { color: COLORS.blue },
+            lineStyle: { width: 2.6 },
+            z: 5,
+          },
         ],
       }),
       true
