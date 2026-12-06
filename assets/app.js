@@ -961,36 +961,43 @@
 
   // 4. Module 3: Underlying Trend & Stickiness
   function renderTrendTab() {
-    const trendStrip = document.getElementById("trendMetricsStrip");
-    if (trendStrip) {
-      const defs = [
-        { sid: "MEDCPIM158SFRBCLE", label: "克利夫兰中位数 CPI (1M年化)" },
-        { sid: "TRMMEANCPIM158SFRBCLE", label: "16% 截尾均值 CPI (1M年化)" },
-        { sid: "PCETRIM12M159SFRBDAL", label: "达拉斯截尾均值 PCE (12M)" },
-        { sid: "CORESTICKM159SFRBATL", label: "亚特兰大核心黏性 CPI (12M)" },
-      ];
-      trendStrip.innerHTML = defs
-        .map((d) => {
-          const s = getSeries(d.sid);
-          const cur = s && s.latest ? s.latest.value : null;
-          const prev = s && s.prev ? s.prev.value : null;
-          const diff = cur !== null && prev !== null ? cur - prev : null;
-          const chgStr = diff !== null ? `${diff > 0 ? "▲" : diff < 0 ? "▼" : "—"}${Math.abs(diff * 100).toFixed(0)}bp` : "";
-          const chgCls = diff !== null ? (diff > 0.02 ? "up" : diff < -0.02 ? "down" : "flat") : "flat";
-          const dt = s && s.latest ? s.latest.date : "—";
-          const pre = s && s.pre_covid ? fmt(s.pre_covid.mean, 2, "%") : "—";
-          return renderMetricPillHtml({
-            name: d.label,
-            valStr: fmt(cur, 2, "%"),
-            chgStr,
-            chgCls,
-            subStr: `最新 ${dt} · 15–19均值 ${pre}`,
-            pct: calcPercentile5Y(s, "value"),
-          });
-        })
-        .join("");
+    const buildPill = (sid, label) => {
+      const s = getSeries(sid);
+      const cur = s && s.latest ? s.latest.value : null;
+      const prev = s && s.prev ? s.prev.value : null;
+      const diff = cur !== null && prev !== null ? cur - prev : null;
+      const chgStr = diff !== null ? `${diff > 0 ? "▲" : diff < 0 ? "▼" : "—"}${Math.abs(diff * 100).toFixed(0)}bp` : "";
+      const chgCls = diff !== null ? (diff > 0.02 ? "up" : diff < -0.02 ? "down" : "flat") : "flat";
+      const dt = s && s.latest ? s.latest.date : "—";
+      const pre = s && s.pre_covid ? fmt(s.pre_covid.mean, 2, "%") : "—";
+      return renderMetricPillHtml({
+        name: label,
+        valStr: fmt(cur, 2, "%"),
+        chgStr,
+        chgCls,
+        subStr: `最新 ${dt} · 15–19均值 ${pre}`,
+        pct: calcPercentile5Y(s, "value"),
+      });
+    };
+
+    // Upper Part KPI strips (Cleveland Fed & Dallas Fed)
+    const clvStrip = document.getElementById("trendClevelandStrip");
+    if (clvStrip) {
+      clvStrip.innerHTML = [
+        buildPill("MEDCPIM158SFRBCLE", "中位数 CPI (1M年化)"),
+        buildPill("TRMMEANCPIM158SFRBCLE", "16% 截尾均值 CPI (1M年化)"),
+      ].join("");
     }
-    // Cleveland Fed Median & Trimmed-Mean CPI (1M Ann) vs Core CPI 1M Ann
+
+    const dalStrip = document.getElementById("trendDallasStrip");
+    if (dalStrip) {
+      dalStrip.innerHTML = [
+        buildPill("PCETRIM12M159SFRBDAL", "截尾均值 PCE (12M同比)"),
+        buildPill("PCETRIM6M680SFRBDAL", "截尾均值 PCE (6M年化)"),
+      ].join("");
+    }
+
+    // Upper Left Chart: Cleveland Fed Median & Trimmed-Mean CPI (1M Ann)
     const clv = alignSeries(["MEDCPIM158SFRBCLE", "TRMMEANCPIM158SFRBCLE", "CPILFESL"], (p, sid) =>
       sid === "CPILFESL" ? p.mom_ann : p.value
     );
@@ -1001,41 +1008,63 @@
         series: [
           { name: "中位数 CPI (1M年化)", data: clv.aligned.MEDCPIM158SFRBCLE, itemStyle: { color: COLORS.blue }, lineStyle: { width: 2.4 } },
           { name: "16% 截尾均值 CPI (1M年化)", data: clv.aligned.TRMMEANCPIM158SFRBCLE, itemStyle: { color: COLORS.purple }, lineStyle: { width: 2.2 } },
-          { name: "核心 CPI (1M年化)", data: clv.aligned.CPILFESL, itemStyle: { color: "#94a3b8" }, lineStyle: { width: 1.4, type: "dashed" } },
+          { name: "核心 CPI (1M年化参考)", data: clv.aligned.CPILFESL, itemStyle: { color: "#94a3b8" }, lineStyle: { width: 1.4, type: "dashed" } },
         ],
       }),
       true
     );
 
-    // Dallas Fed Trimmed-Mean PCE
-    const dal = alignSeries(["PCETRIM12M159SFRBDAL", "PCETRIM6M680SFRBDAL", "PCETRIM1M158SFRBDAL", "PCEPILFE"], (p, sid) =>
+    // Upper Right Chart: Dallas Fed Trimmed-Mean PCE (12M & 6M) vs Core PCE YoY
+    const dal = alignSeries(["PCETRIM12M159SFRBDAL", "PCETRIM6M680SFRBDAL", "PCEPILFE"], (p, sid) =>
       sid === "PCEPILFE" ? p.yoy : p.value
     );
     const dalSeries = [
       { name: "截尾均值 PCE (12M同比)", data: dal.aligned.PCETRIM12M159SFRBDAL, itemStyle: { color: COLORS.blue }, lineStyle: { width: 2.5 } },
-      { name: "核心 PCE (12M同比)", data: dal.aligned.PCEPILFE, itemStyle: { color: COLORS.red }, lineStyle: { width: 2.0, type: "dashed" } },
+      { name: "核心 PCE (12M同比)", data: dal.aligned.PCEPILFE, itemStyle: { color: "#ea580c" }, lineStyle: { width: 2.0, type: "dashed" } },
     ];
     if (getSeries("PCETRIM6M680SFRBDAL") && getSeries("PCETRIM6M680SFRBDAL").status === "ok") {
-      dalSeries.push({ name: "截尾均值 PCE (6M年化)", data: dal.aligned.PCETRIM6M680SFRBDAL, itemStyle: { color: COLORS.amber }, lineStyle: { width: 2.0 } });
-    }
-    if (getSeries("PCETRIM1M158SFRBDAL") && getSeries("PCETRIM1M158SFRBDAL").status === "ok") {
-      dalSeries.push({ name: "截尾均值 PCE (1M年化)", data: dal.aligned.PCETRIM1M158SFRBDAL, itemStyle: { color: "#94a3b8" }, lineStyle: { width: 1.3, type: "dotted" } });
+      dalSeries.push({ name: "截尾均值 PCE (6M年化)", data: dal.aligned.PCETRIM6M680SFRBDAL, itemStyle: { color: COLORS.purple }, lineStyle: { width: 2.0 } });
     }
     getChart("chart-trend-dallas").setOption(
       baseChartOption({ dates: dal.dates, targetLine: 2.0, series: dalSeries }),
       true
     );
 
-    // Atlanta Fed Sticky vs Flexible CPI
+    // Lower Part KPI strip: Sticky Inflation Deep Dive (Atlanta Fed)
+    const stickyStrip = document.getElementById("trendStickyStrip");
+    if (stickyStrip) {
+      stickyStrip.innerHTML = [
+        buildPill("CORESTICKM159SFRBATL", "核心黏性 CPI (12M同比)"),
+        buildPill("STICKCPIXSHLTRM159SFRBATL", "黏性 CPI 剔除房租 (12M)"),
+        buildPill("CORESTICKM158SFRBATL", "核心黏性 CPI (1M年化)"),
+        buildPill("FLEXCPIM159SFRBATL", "弹性价格 CPI (12M同比)"),
+      ].join("");
+    }
+
+    // Lower Left Chart: Atlanta Fed Sticky vs Flexible CPI (12M YoY)
     const atl = alignSeries(["CORESTICKM159SFRBATL", "STICKCPIXSHLTRM159SFRBATL", "FLEXCPIM159SFRBATL"], (p) => p.value);
     getChart("chart-trend-atlanta").setOption(
       baseChartOption({
         dates: atl.dates,
         targetLine: 2.0,
         series: [
-          { name: "核心黏性 CPI (同比)", data: atl.aligned.CORESTICKM159SFRBATL, itemStyle: { color: COLORS.blue }, lineStyle: { width: 2.5 } },
-          { name: "黏性 CPI 剔除房租 (同比)", data: atl.aligned.STICKCPIXSHLTRM159SFRBATL, itemStyle: { color: COLORS.teal }, lineStyle: { width: 2.2 } },
-          { name: "弹性价格 CPI (同比)", data: atl.aligned.FLEXCPIM159SFRBATL, itemStyle: { color: COLORS.amber }, lineStyle: { width: 1.8, type: "dashed" } },
+          { name: "核心黏性 CPI (12M同比)", data: atl.aligned.CORESTICKM159SFRBATL, itemStyle: { color: COLORS.blue }, lineStyle: { width: 2.5 } },
+          { name: "黏性 CPI 剔除房租 (12M)", data: atl.aligned.STICKCPIXSHLTRM159SFRBATL, itemStyle: { color: COLORS.teal }, lineStyle: { width: 2.2 } },
+          { name: "弹性价格 CPI (12M同比)", data: atl.aligned.FLEXCPIM159SFRBATL, itemStyle: { color: "#ea580c" }, lineStyle: { width: 1.8, type: "dashed" } },
+        ],
+      }),
+      true
+    );
+
+    // Lower Right Chart: Sticky CPI Short-Term Momentum (1M Ann vs 12M YoY)
+    const stkMom = alignSeries(["CORESTICKM158SFRBATL", "CORESTICKM159SFRBATL"], (p) => p.value);
+    getChart("chart-trend-sticky-mom").setOption(
+      baseChartOption({
+        dates: stkMom.dates,
+        targetLine: 2.0,
+        series: [
+          { name: "核心黏性 CPI (1M年化)", data: stkMom.aligned.CORESTICKM158SFRBATL, itemStyle: { color: "#ea580c" }, lineStyle: { width: 2.0 } },
+          { name: "核心黏性 CPI (12M同比)", data: stkMom.aligned.CORESTICKM159SFRBATL, itemStyle: { color: COLORS.blue }, lineStyle: { width: 2.5 } },
         ],
       }),
       true

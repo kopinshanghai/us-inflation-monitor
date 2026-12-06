@@ -1363,3 +1363,115 @@ body {
   margin-right: 3px;
   vertical-align: middle;
 }
+
+/* Module 3: Two-Part Underlying Trend & Sticky Inflation Layout */
+.trend-block {
+  background: var(--surface-soft);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.trend-block + .trend-block {
+  margin-top: 16px;
+}
+
+.trend-block.sticky-block {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.trend-block-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.trend-block-head h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.trend-block-head h3 .en {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 6px;
+}
+
+.trend-part-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.trend-part-badge.upper {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+.trend-part-badge.lower {
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #fed7aa;
+}
+
+.concept-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 900px) {
+  .concept-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.concept-card {
+  background: #ffffff;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.concept-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.concept-desc {
+  margin: 0;
+  font-size: 12.2px;
+  line-height: 1.55;
+  color: #475569;
+}
+
+.concept-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: auto;
+}
+
+.concept-banner {
+  background: #ffffff;
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid #ea580c;
+  border-radius: 8px;
+  padding: 9px 13px;
+  font-size: 12.3px;
+  line-height: 1.55;
+  color: #334155;
+}

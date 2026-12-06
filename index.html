@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>美国通胀全景看板 · US Inflation Monitor</title>
-  <link rel="stylesheet" href="assets/styles.css?v=20" />
+  <link rel="stylesheet" href="assets/styles.css?v=21" />
   <script src="assets/echarts.min.js"></script>
-  <script src="data/inflation_data.js?v=20"></script>
+  <script src="data/inflation_data.js?v=21"></script>
 </head>
 <body class="scheme-cn">
   <div class="wrap">
@@ -204,35 +204,72 @@
         <h2>美联储底层趋势与黏性通胀 <span class="en">Underlying Trend &amp; Stickiness</span></h2>
       </div>
 
-      <div class="metrics-strip" id="trendMetricsStrip">
-        <!-- Metric pills with 5Y percentile bar -->
-      </div>
+      <!-- Upper Part: Regional Fed Underlying Trend (Cleveland & Dallas Fed) -->
+      <div class="trend-block">
+        <div class="trend-block-head">
+          <span class="trend-part-badge upper">上部分 · 底层去噪趋势</span>
+          <h3>克利夫兰联储 &amp; 达拉斯联储：截尾均值与中位数 <span class="en">Trimmed-Mean &amp; Median Underlying Trend</span></h3>
+        </div>
 
-      <div class="chart-grid-2">
-        <div class="chart-box">
-          <div class="chart-head">
-            <div class="chart-title">克利夫兰联储中位数 &amp; 16% 截尾均值 CPI (1M 年化 %)</div>
+        <div class="concept-grid-2">
+          <div class="concept-card">
+            <div class="concept-title">克利夫兰联储（Cleveland Fed · CPI 口径）</div>
+            <p class="concept-desc"><strong>概念：</strong>每月剔除涨跌幅最极端的 16% 分项（<strong>16% 截尾均值</strong>）或取权重中位数（<strong>中位数 CPI</strong>），过滤机票、二手车等单月极端噪音，还原 CPI 真实中枢。</p>
+            <div class="concept-kpis" id="trendClevelandStrip"></div>
           </div>
-          <div class="chart-canvas" id="chart-trend-cleveland"></div>
-        </div>
 
-        <div class="chart-box">
-          <div class="chart-head">
-            <div class="chart-title">达拉斯联储截尾均值 PCE vs 核心 PCE (%)</div>
+          <div class="concept-card">
+            <div class="concept-title">达拉斯联储（Dallas Fed · PCE 口径）</div>
+            <p class="concept-desc"><strong>概念：</strong>对 PCE 篮子砍掉底部 24% 与顶部 31% 的极端波动项，是美联储内部公认最贴近“真实 PCE 趋势”的政策参考指标。</p>
+            <div class="concept-kpis" id="trendDallasStrip"></div>
           </div>
-          <div class="chart-canvas" id="chart-trend-dallas"></div>
+        </div>
+
+        <div class="chart-grid-2" style="margin-top: 12px;">
+          <div class="chart-box">
+            <div class="chart-head">
+              <div class="chart-title">克利夫兰联储 · 中位数 &amp; 16% 截尾均值 CPI (1M 年化 %)</div>
+            </div>
+            <div class="chart-canvas" id="chart-trend-cleveland"></div>
+          </div>
+
+          <div class="chart-box">
+            <div class="chart-head">
+              <div class="chart-title">达拉斯联储 · 截尾均值 PCE (12M / 6M) vs 核心 PCE 同比 (%)</div>
+            </div>
+            <div class="chart-canvas" id="chart-trend-dallas"></div>
+          </div>
         </div>
       </div>
 
-      <div class="chart-box" style="margin-top: 14px;">
-        <div class="chart-head">
-          <div class="chart-title">亚特兰大联储黏性价格 CPI（含/剔除房租）vs 弹性价格 CPI (12M 同比 %)</div>
+      <!-- Lower Part: Sticky Inflation Deep Dive (Atlanta Fed) -->
+      <div class="trend-block sticky-block">
+        <div class="trend-block-head">
+          <span class="trend-part-badge lower">下部分 · 黏性通胀专题</span>
+          <h3>亚特兰大联储：黏性价格 CPI vs 弹性价格 CPI <span class="en">Atlanta Fed Sticky-Price Inflation</span></h3>
         </div>
-        <div class="chart-canvas" id="chart-trend-atlanta"></div>
-      </div>
 
-      <div class="meta-row">
-        方法论说明：中位数与截尾均值（Trimmed-Mean）剔除双尾极端波动分项，能过滤单月机票/二手车噪音；黏性 CPI 反映调价频率低的部门对长期通胀的锚定预期。
+        <div class="concept-banner">
+          <strong>概念说明：</strong>亚特兰大联储按调价频率将 CPI 拆为两半——<strong>黏性 CPI（调价慢、权重 ~65%）</strong>涵盖房租、医疗、车险与餐饮，反映长期通胀预期与去通胀阻力；<strong>弹性 CPI（调价快、权重 ~35%）</strong>涵盖能源、食品与汽车，反映短期供需波动。<strong>只有黏性通胀真正回落，美联储才会确认通胀受控。</strong>
+        </div>
+
+        <div class="metrics-strip" id="trendStickyStrip" style="margin-top: 10px;"></div>
+
+        <div class="chart-grid-2" style="margin-top: 12px;">
+          <div class="chart-box">
+            <div class="chart-head">
+              <div class="chart-title">黏性 vs 弹性剪刀差：核心黏性 / 黏性剔除房租 vs 弹性 CPI (12M 同比 %)</div>
+            </div>
+            <div class="chart-canvas" id="chart-trend-atlanta"></div>
+          </div>
+
+          <div class="chart-box">
+            <div class="chart-head">
+              <div class="chart-title">黏性通胀边际动能：核心黏性 CPI (1M 年化) vs 12M 同比 (%)</div>
+            </div>
+            <div class="chart-canvas" id="chart-trend-sticky-mom"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -429,6 +466,6 @@
   </div>
 
   <div class="toast" id="toast">已复制到剪贴板</div>
-  <script src="assets/app.js?v=20"></script>
+  <script src="assets/app.js?v=21"></script>
 </body>
 </html>
