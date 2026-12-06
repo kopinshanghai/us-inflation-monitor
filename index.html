@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>美国通胀全景看板 · US Inflation Monitor</title>
-  <link rel="stylesheet" href="assets/styles.css?v=27" />
+  <link rel="stylesheet" href="assets/styles.css?v=28" />
   <script src="assets/echarts.min.js"></script>
-  <script src="data/inflation_data.js?v=27"></script>
+  <script src="data/inflation_data.js?v=28"></script>
 </head>
 <body class="scheme-cn">
   <div class="wrap">
@@ -207,7 +207,13 @@
           </div>
           <div class="chart-box">
             <div class="chart-head">
-              <div class="chart-title">近 18 个月单月环比 (MoM %) vs 疫情前常态带 (均值 ±1σ)</div>
+              <div class="chart-title" id="precovidChartTitle">单月环比 (MoM %) vs 疫情前常态带 (15–19 均值 ±1σ)</div>
+              <div class="seg-inline" id="precovidRangeBtns">
+                <button class="range-pill" data-months="18">18M</button>
+                <button class="range-pill active" data-months="36">3年</button>
+                <button class="range-pill" data-months="60">5年</button>
+                <button class="range-pill" data-months="0">2015至今</button>
+              </div>
             </div>
             <div class="chart-canvas" id="chart-component-precovid"></div>
           </div>
@@ -484,6 +490,6 @@
   </div>
 
   <div class="toast" id="toast">已复制到剪贴板</div>
-  <script src="assets/app.js?v=27"></script>
+  <script src="assets/app.js?v=28"></script>
 </body>
 </html>

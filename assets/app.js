@@ -29,6 +29,7 @@
     compCollapsed: new Set(["CUSR0000SAS4"]), // default: show 5 levels in CPI panorama monitor table
     momentumSid: "CPILFESL",
     drilldownSid: "CPILFESL",
+    precovidMonths: 36, // 18 | 36 | 60 | 0 (since 2015-01)
     breakevenFreq: "monthly", // monthly | daily
     housingShift: true,
     attrMode: "all", // all | summary | sticky_only | flex_only
@@ -1045,7 +1046,7 @@
             : undefined,
       },
       { name: "3M 年化", data: pts.map((p) => p.saar_3m), itemStyle: { color: COLORS.red }, lineStyle: { width: 2.0 } },
-      { name: "6M 年化", data: pts.map((p) => p.saar_6m), itemStyle: { color: "#ea580c" }, lineStyle: { width: 2.0, type: "dashed" } },
+      { name: "6M 年化", data: pts.map((p) => p.saar_6m), itemStyle: { color: COLORS.purple }, lineStyle: { width: 2.0, type: "dashed" } },
     ];
     getChart("chart-component-drilldown").setOption(
       baseChartOption({
@@ -1058,15 +1059,19 @@
     // Ensure right padding fits "疫情前 x.xx%" label cleanly
     getChart("chart-component-drilldown").setOption({ grid: { right: 86 } });
 
-    // Right Chart: Last 18M Monthly MoM Bars vs Pre-COVID Mean ± 1σ Normal Band
-    const recent18 = s.points.filter((p) => p.mom !== null && p.mom !== undefined).slice(-18);
-    const rDates = recent18.map((p) => p.date);
+    // Right Chart: Monthly MoM Bars vs Pre-COVID Mean ± 1σ Normal Band (selectable horizon)
+    const validMomPts = s.points.filter((p) => p.mom !== null && p.mom !== undefined);
+    const recentPts =
+      state.precovidMonths > 0
+        ? validMomPts.slice(-state.precovidMonths)
+        : validMomPts.filter((p) => p.date >= "2015-01");
+    const rDates = recentPts.map((p) => p.date);
     const preMom = pre.mom_mean !== null && pre.mom_mean !== undefined ? pre.mom_mean : 0;
     const preStd = pre.mom_std !== null && pre.mom_std !== undefined ? pre.mom_std : 0.08;
     const bandLow = Number((preMom - preStd).toFixed(3));
     const bandHigh = Number((preMom + preStd).toFixed(3));
 
-    const barData = recent18.map((p) => ({
+    const barData = recentPts.map((p) => ({
       value: p.mom,
       itemStyle: {
         color: p.mom > preMom ? "rgba(220, 38, 38, 0.82)" : "rgba(5, 150, 105, 0.82)",
@@ -1159,11 +1164,19 @@
     const labelFull = s.meta.name.includes(s.meta.en) ? s.meta.name : `${s.meta.name} (${s.meta.en})`;
     const elNote = document.getElementById("drilldownNote");
     if (elNote) {
-      const aboveCnt = recent18.filter((p) => p.mom > preMom).length;
+      const aboveCnt = recentPts.filter((p) => p.mom > preMom).length;
+      const horizonLabel =
+        state.precovidMonths === 18
+          ? "近 18 个月"
+          : state.precovidMonths === 36
+          ? "近 3 年"
+          : state.precovidMonths === 60
+          ? "近 5 年"
+          : "2015 年至今";
       elNote.innerHTML = `
         <strong>${labelFull}（对比疫情前解读）：</strong>
         2015–2019 疫情前月均环比 <strong>${fmtSigned(pre.mom_mean, 2, "%")}</strong>（常态带 ${fmtSigned(bandLow, 2, "%")} ~ ${fmtSigned(bandHigh, 2, "%")}），同期平均同比 <strong>${fmt(pre.yoy_mean, 2, "%")}</strong>；
-        最近 18 个月中有 <strong>${aboveCnt} / ${recent18.length} 个月</strong>高于疫情前均值。来源：${s.meta.source}。
+        ${horizonLabel}共 <strong>${aboveCnt} / ${recentPts.length} 个月</strong>高于疫情前均值。来源：${s.meta.source}。
       `;
     }
   }
@@ -2012,6 +2025,16 @@
           ]);
         }
         renderComponentsTable(compSearch ? compSearch.value : "");
+      });
+    });
+
+    // Pre-COVID MoM bar chart horizon selector (18M / 3Y / 5Y / 2015+)
+    document.querySelectorAll("#precovidRangeBtns .range-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#precovidRangeBtns .range-pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.precovidMonths = btn.dataset.months !== undefined ? Number(btn.dataset.months) : 36;
+        renderComponentDrilldown(state.drilldownSid);
       });
     });
 
