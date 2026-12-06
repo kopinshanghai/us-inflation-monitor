@@ -969,42 +969,211 @@
     const s = getSeries(sid);
     if (!s || !s.points) return;
     const elTitle = document.getElementById("drilldownTitle");
-    if (elTitle) elTitle.textContent = `${s.meta.name} (${sid}) · 历史动能下钻`;
+    if (elTitle) elTitle.textContent = `${s.meta.name} (${sid}) · 对比 2015–2019 疫情前常态`;
 
     const cur = s.latest || {};
     const pre = s.pre_covid || {};
     const yoyPt = cur.yoy !== null && cur.yoy !== undefined ? cur : latestValidPoint(s, "yoy");
+    const yoyVal = yoyPt ? yoyPt.yoy : null;
     const yoySuffix = cur.yoy === null && yoyPt ? ` (${yoyPt.date.slice(2)})` : "";
+
+    const makeDiffMeta = (val, base) => {
+      if (val === null || val === undefined || base === null || base === undefined) {
+        return { chgStr: "", chgCls: "flat" };
+      }
+      const d = val - base;
+      const chgStr = `较疫情前 ${d >= 0 ? "+" : ""}${d.toFixed(2)}pp`;
+      const chgCls = d > 0.05 ? "up" : d < -0.05 ? "down" : "flat";
+      return { chgStr, chgCls };
+    };
+
     const elStats = document.getElementById("drilldownStats");
     if (elStats) {
-      elStats.innerHTML = `
-        <span>最新 MoM <strong>${fmtSigned(cur.mom, 2, "%")}</strong></span>
-        <span>3M 年化 <strong>${fmt(cur.saar_3m, 2, "%")}</strong></span>
-        <span>6M 年化 <strong>${fmt(cur.saar_6m, 2, "%")}</strong></span>
-        <span>最新 YoY <strong>${fmt(yoyPt ? yoyPt.yoy : null, 2, "%")}${yoySuffix}</strong></span>
-      `;
+      const dMom = makeDiffMeta(cur.mom, pre.mom_mean);
+      const d3m = makeDiffMeta(cur.saar_3m, pre.yoy_mean);
+      const d6m = makeDiffMeta(cur.saar_6m, pre.yoy_mean);
+      const dYoy = makeDiffMeta(yoyVal, pre.yoy_mean);
+      elStats.innerHTML = [
+        renderMetricPillHtml({
+          name: `最新单月 MoM (${cur.date || "—"})`,
+          valStr: fmtSigned(cur.mom, 2, "%"),
+          chgStr: dMom.chgStr,
+          chgCls: dMom.chgCls,
+          subStr: `15–19 月均 ${fmtSigned(pre.mom_mean, 2, "%")} · ±1σ ${fmt(pre.mom_std, 2, "%")}`,
+        }),
+        renderMetricPillHtml({
+          name: "3M 年化 (短期动能)",
+          valStr: fmt(cur.saar_3m, 2, "%"),
+          chgStr: d3m.chgStr,
+          chgCls: d3m.chgCls,
+          subStr: `15–19 同比均值 ${fmt(pre.yoy_mean, 2, "%")}`,
+        }),
+        renderMetricPillHtml({
+          name: "6M 年化 (中期动能)",
+          valStr: fmt(cur.saar_6m, 2, "%"),
+          chgStr: d6m.chgStr,
+          chgCls: d6m.chgCls,
+          subStr: `15–19 同比均值 ${fmt(pre.yoy_mean, 2, "%")}`,
+        }),
+        renderMetricPillHtml({
+          name: `最新同比 YoY${yoySuffix}`,
+          valStr: fmt(yoyVal, 2, "%"),
+          chgStr: dYoy.chgStr,
+          chgCls: dYoy.chgCls,
+          subStr: `15–19 同比均值 ${fmt(pre.yoy_mean, 2, "%")}`,
+          pct: calcPercentile5Y(s, "yoy"),
+        }),
+      ].join("");
     }
 
+    // Left Chart: YoY & 3M/6M SAAR vs Pre-COVID YoY Mean reference line
     const pts = sliceByRange(s.points);
     const dates = pts.map((p) => p.date);
+    const preYoy = pre.yoy_mean !== null && pre.yoy_mean !== undefined ? pre.yoy_mean : null;
+    const leftSeries = [
+      {
+        name: "同比 YoY",
+        data: pts.map((p) => p.yoy),
+        itemStyle: { color: COLORS.blue },
+        lineStyle: { width: 2.5 },
+        markLine:
+          preYoy !== null
+            ? {
+                silent: true,
+                symbol: "none",
+                lineStyle: { color: "#059669", type: "dashed", width: 1.5 },
+                label: {
+                  formatter: `疫情前 ${preYoy.toFixed(2)}%`,
+                  position: "end",
+                  distance: 6,
+                  fontSize: 9.5,
+                  color: "#047857",
+                  fontWeight: 600,
+                },
+                data: [{ yAxis: preYoy }],
+              }
+            : undefined,
+      },
+      { name: "3M 年化", data: pts.map((p) => p.saar_3m), itemStyle: { color: COLORS.red }, lineStyle: { width: 2.0 } },
+      { name: "6M 年化", data: pts.map((p) => p.saar_6m), itemStyle: { color: "#ea580c" }, lineStyle: { width: 2.0, type: "dashed" } },
+    ];
     getChart("chart-component-drilldown").setOption(
       baseChartOption({
         dates,
-        series: [
-          { name: "单月折年", data: pts.map((p) => p.mom_ann), itemStyle: { color: "#94a3b8" }, lineStyle: { width: 1.2, type: "dotted" } },
-          { name: "3M 年化", data: pts.map((p) => p.saar_3m), itemStyle: { color: COLORS.red }, lineStyle: { width: 2.0 } },
-          { name: "6M 年化", data: pts.map((p) => p.saar_6m), itemStyle: { color: COLORS.amber }, lineStyle: { width: 2.0 } },
-          { name: "同比 YoY", data: pts.map((p) => p.yoy), itemStyle: { color: COLORS.blue }, lineStyle: { width: 2.4 } },
-        ],
+        targetLine: null,
+        series: leftSeries,
       }),
+      true
+    );
+    // Ensure right padding fits "疫情前 x.xx%" label cleanly
+    getChart("chart-component-drilldown").setOption({ grid: { right: 86 } });
+
+    // Right Chart: Last 18M Monthly MoM Bars vs Pre-COVID Mean ± 1σ Normal Band
+    const recent18 = s.points.filter((p) => p.mom !== null && p.mom !== undefined).slice(-18);
+    const rDates = recent18.map((p) => p.date);
+    const preMom = pre.mom_mean !== null && pre.mom_mean !== undefined ? pre.mom_mean : 0;
+    const preStd = pre.mom_std !== null && pre.mom_std !== undefined ? pre.mom_std : 0.08;
+    const bandLow = Number((preMom - preStd).toFixed(3));
+    const bandHigh = Number((preMom + preStd).toFixed(3));
+
+    const barData = recent18.map((p) => ({
+      value: p.mom,
+      itemStyle: {
+        color: p.mom > preMom ? "rgba(220, 38, 38, 0.82)" : "rgba(5, 150, 105, 0.82)",
+        borderRadius: p.mom >= 0 ? [3, 3, 0, 0] : [0, 0, 3, 3],
+      },
+    }));
+
+    getChart("chart-component-precovid").setOption(
+      {
+        animationDuration: 300,
+        tooltip: {
+          trigger: "axis",
+          axisPointer: { type: "shadow" },
+          backgroundColor: "rgba(15, 23, 42, 0.94)",
+          borderColor: "#334155",
+          textStyle: { color: "#f8fafc", fontSize: 12 },
+          formatter: (params) => {
+            if (!params || !params.length) return "";
+            const p0 = params[0];
+            const v = Number(p0.value);
+            const diff = v - preMom;
+            const status = v > bandHigh ? "显著高于疫情前常态" : v < bandLow ? "低于疫情前常态" : "处于疫情前常态带内";
+            return `
+              <div style="font-weight:600;margin-bottom:4px;">${p0.axisValue}</div>
+              <div>当月 MoM：<strong>${v >= 0 ? "+" : ""}${v.toFixed(2)}%</strong></div>
+              <div>疫情前月均：${preMom >= 0 ? "+" : ""}${preMom.toFixed(2)}%（较疫情前 <strong>${diff >= 0 ? "+" : ""}${diff.toFixed(2)}pp</strong>）</div>
+              <div style="color:#94a3b8;margin-top:2px;">状态：${status}</div>
+            `;
+          },
+        },
+        grid: { left: 48, right: 86, top: 44, bottom: 28 },
+        legend: {
+          type: "plain",
+          top: 0,
+          left: 0,
+          textStyle: { color: "#334155", fontSize: 11 },
+          data: ["单月 MoM（红=高于疫情前均值，绿=低于）"],
+        },
+        xAxis: {
+          type: "category",
+          data: rDates,
+          axisLine: { lineStyle: { color: "#cbd5e1" } },
+          axisLabel: { color: "#64748b", fontSize: 10.5 },
+        },
+        yAxis: {
+          type: "value",
+          name: "单月 MoM (%)",
+          nameTextStyle: { color: "#64748b", fontSize: 11 },
+          splitLine: { lineStyle: { color: "#eef2f6", type: "dashed" } },
+          axisLabel: { color: "#64748b", fontSize: 11, formatter: "{value}%" },
+        },
+        series: [
+          {
+            name: "单月 MoM（红=高于疫情前均值，绿=低于）",
+            type: "bar",
+            barMaxWidth: 20,
+            data: barData,
+            markArea: {
+              silent: true,
+              itemStyle: { color: "rgba(16, 185, 129, 0.14)" },
+              label: {
+                show: true,
+                position: "insideTopRight",
+                formatter: "15–19 常态带 (±1σ)",
+                fontSize: 10,
+                color: "#047857",
+              },
+              data: [[{ yAxis: bandLow }, { yAxis: bandHigh }]],
+            },
+            markLine: {
+              silent: true,
+              symbol: "none",
+              lineStyle: { color: "#059669", type: "dashed", width: 1.5 },
+              label: {
+                formatter: `疫情前 ${preMom >= 0 ? "+" : ""}${preMom.toFixed(2)}%`,
+                position: "end",
+                distance: 6,
+                fontSize: 9.5,
+                color: "#047857",
+                fontWeight: 600,
+              },
+              data: [{ yAxis: preMom }],
+            },
+          },
+        ],
+      },
       true
     );
 
     const labelFull = s.meta.name.includes(s.meta.en) ? s.meta.name : `${s.meta.name} (${s.meta.en})`;
     const elNote = document.getElementById("drilldownNote");
     if (elNote) {
+      const aboveCnt = recent18.filter((p) => p.mom > preMom).length;
       elNote.innerHTML = `
-        <strong>${labelFull}：</strong> 数据来源 ${s.meta.source}，覆盖区间 ${s.start} 至 ${s.end}；2015–2019 疫情前月均环比 <strong>${fmtSigned(pre.mom_mean, 2, "%")}</strong>，同期平均同比 <strong>${fmt(pre.yoy_mean, 2, "%")}</strong>。
+        <strong>${labelFull}（对比疫情前解读）：</strong>
+        2015–2019 疫情前月均环比 <strong>${fmtSigned(pre.mom_mean, 2, "%")}</strong>（常态带 ${fmtSigned(bandLow, 2, "%")} ~ ${fmtSigned(bandHigh, 2, "%")}），同期平均同比 <strong>${fmt(pre.yoy_mean, 2, "%")}</strong>；
+        最近 18 个月中有 <strong>${aboveCnt} / ${recent18.length} 个月</strong>高于疫情前均值。来源：${s.meta.source}。
       `;
     }
   }
