@@ -1228,9 +1228,9 @@
         dates: clv.dates,
         targetLine: 2.0,
         series: [
-          { name: "中位数 CPI (1M年化)", data: clv.aligned.MEDCPIM158SFRBCLE, itemStyle: { color: COLORS.blue }, lineStyle: { width: 2.4 } },
-          { name: "16% 截尾均值 CPI (1M年化)", data: clv.aligned.TRMMEANCPIM158SFRBCLE, itemStyle: { color: COLORS.purple }, lineStyle: { width: 2.2 } },
-          { name: "核心 CPI (1M年化参考)", data: clv.aligned.CPILFESL, itemStyle: { color: "#94a3b8" }, lineStyle: { width: 1.4, type: "dashed" } },
+          { name: "中位数 CPI (1M年化)", data: clv.aligned.MEDCPIM158SFRBCLE, itemStyle: { color: COLORS.blue }, lineStyle: { width: 2.5 } },
+          { name: "16% 截尾均值 CPI (1M年化)", data: clv.aligned.TRMMEANCPIM158SFRBCLE, itemStyle: { color: COLORS.teal }, lineStyle: { width: 2.1, type: "dashed" } },
+          { name: "核心 CPI (1M年化参考)", data: clv.aligned.CPILFESL, itemStyle: { color: "#94a3b8" }, lineStyle: { width: 1.4, type: "dotted" } },
         ],
       }),
       true
@@ -1241,12 +1241,12 @@
       sid === "PCEPILFE" ? p.yoy : p.value
     );
     const dalSeries = [
-      { name: "截尾均值 PCE (12M同比)", data: dal.aligned.PCETRIM12M159SFRBDAL, itemStyle: { color: COLORS.blue }, lineStyle: { width: 2.5 } },
-      { name: "核心 PCE (12M同比)", data: dal.aligned.PCEPILFE, itemStyle: { color: "#ea580c" }, lineStyle: { width: 2.0, type: "dashed" } },
+      { name: "截尾均值 PCE (12M同比)", data: dal.aligned.PCETRIM12M159SFRBDAL, itemStyle: { color: "#ea580c" }, lineStyle: { width: 2.6 } },
     ];
     if (getSeries("PCETRIM6M680SFRBDAL") && getSeries("PCETRIM6M680SFRBDAL").status === "ok") {
-      dalSeries.push({ name: "截尾均值 PCE (6M年化)", data: dal.aligned.PCETRIM6M680SFRBDAL, itemStyle: { color: COLORS.purple }, lineStyle: { width: 2.0 } });
+      dalSeries.push({ name: "截尾均值 PCE (6M年化)", data: dal.aligned.PCETRIM6M680SFRBDAL, itemStyle: { color: COLORS.purple }, lineStyle: { width: 2.0, type: "dashed" } });
     }
+    dalSeries.push({ name: "核心 PCE (12M同比参考)", data: dal.aligned.PCEPILFE, itemStyle: { color: "#64748b" }, lineStyle: { width: 1.6, type: "dotted" } });
     getChart("chart-trend-dallas").setOption(
       baseChartOption({ dates: dal.dates, targetLine: 2.0, series: dalSeries }),
       true
@@ -1270,9 +1270,9 @@
         dates: atl.dates,
         targetLine: 2.0,
         series: [
-          { name: "核心黏性 CPI (12M同比)", data: atl.aligned.CORESTICKM159SFRBATL, itemStyle: { color: COLORS.blue }, lineStyle: { width: 2.5 } },
-          { name: "黏性 CPI 剔除房租 (12M)", data: atl.aligned.STICKCPIXSHLTRM159SFRBATL, itemStyle: { color: COLORS.teal }, lineStyle: { width: 2.2 } },
-          { name: "弹性价格 CPI (12M同比)", data: atl.aligned.FLEXCPIM159SFRBATL, itemStyle: { color: "#ea580c" }, lineStyle: { width: 1.8, type: "dashed" } },
+          { name: "核心黏性 CPI (12M同比)", data: atl.aligned.CORESTICKM159SFRBATL, itemStyle: { color: COLORS.blue }, lineStyle: { width: 2.6 } },
+          { name: "黏性 CPI 剔除房租 (12M)", data: atl.aligned.STICKCPIXSHLTRM159SFRBATL, itemStyle: { color: COLORS.purple }, lineStyle: { width: 2.1, type: "dashed" } },
+          { name: "弹性价格 CPI (12M同比)", data: atl.aligned.FLEXCPIM159SFRBATL, itemStyle: { color: "#ea580c" }, lineStyle: { width: 1.9 } },
         ],
       }),
       true
@@ -1285,8 +1285,8 @@
         dates: stkMom.dates,
         targetLine: 2.0,
         series: [
-          { name: "核心黏性 CPI (1M年化)", data: stkMom.aligned.CORESTICKM158SFRBATL, itemStyle: { color: "#ea580c" }, lineStyle: { width: 2.0 } },
-          { name: "核心黏性 CPI (12M同比)", data: stkMom.aligned.CORESTICKM159SFRBATL, itemStyle: { color: COLORS.blue }, lineStyle: { width: 2.5 } },
+          { name: "核心黏性 CPI (12M同比)", data: stkMom.aligned.CORESTICKM159SFRBATL, itemStyle: { color: COLORS.blue }, lineStyle: { width: 2.6 } },
+          { name: "核心黏性 CPI (1M年化)", data: stkMom.aligned.CORESTICKM158SFRBATL, itemStyle: { color: COLORS.red }, lineStyle: { width: 1.9, type: "dashed" } },
         ],
       }),
       true
