@@ -262,11 +262,14 @@
           lineStyle: { color: "#94a3b8", type: "dashed", width: 1.2 },
           label: {
             formatter: refLabel,
-            position: "end",
-            distance: 5,
+            position: "insideStartTop",
+            distance: 4,
             color: "#64748b",
             fontWeight: 500,
             fontSize: 9.5,
+            backgroundColor: "rgba(255, 255, 255, 0.85)",
+            padding: [1, 4],
+            borderRadius: 3,
           },
           data: [{ yAxis: targetLine }],
         };
@@ -297,7 +300,7 @@
       },
       grid: {
         left: 52,
-        right: dualY ? 60 : targetLine !== null ? 90 : hasLineSeries ? 62 : 18,
+        right: dualY ? 60 : hasLineSeries ? 62 : 18,
         top:
           series.length >= 10
             ? 78
