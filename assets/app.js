@@ -46,7 +46,6 @@
       flex_apparel: true,
       flex_airfare: true,
       flex_other_goods: true,
-      residual: true,
     },
     forecast: {
       shelter: 0.28,
@@ -745,7 +744,6 @@
       { key: "flex_apparel", group: "flex", name: "[弹性] 服装", color: "#db2777" },
       { key: "flex_airfare", group: "flex", name: "[弹性] 机票", color: "#f97316" },
       { key: "flex_other_goods", group: "flex", name: "[弹性] 其他核心商品", color: "#14b8a6" },
-      { key: "residual", group: "other", name: "权重/残差", color: "#cbd5e1" },
     ];
 
     let series = [];
@@ -766,14 +764,6 @@
           barMaxWidth: 22,
           itemStyle: { color: "#ea580c" },
           data: pts.map((p) => p.flex_total),
-        },
-        {
-          name: "权重/残差",
-          type: "bar",
-          stack: "cpi",
-          barMaxWidth: 22,
-          itemStyle: { color: "#cbd5e1" },
-          data: pts.map((p) => p.residual),
         },
       ];
     } else {
