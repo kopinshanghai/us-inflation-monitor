@@ -567,6 +567,121 @@ def compute_core_attribution(series_map):
     return rows
 
 
+def compute_cpi_sticky_flex_attribution(series_map):
+    """
+    Computes monthly percentage-point contributions to Headline CPI MoM (%)
+    grouped by Atlanta Fed Sticky vs Flexible CPI taxonomy using official
+    BLS Dec 2025 CPI-U relative importance weights (100.00% total):
+
+    Sticky CPI (~65.26%):
+      - sticky_shelter:    CUSR0000SAH1 (35.46%)
+      - sticky_food_away:  CUUR0000SEFV (5.37%)
+      - sticky_medical:    CUSR0000SAM2 (6.74%)
+      - sticky_motor_ins:  CUSR0000SETE (2.86%)
+      - sticky_other_svc:  Supercore (25.28%) minus Medical (6.74%), Motor Ins (2.86%), Airfare (0.85%) -> 14.83%
+
+    Flexible CPI (~34.74%):
+      - flex_energy_comm:  CUSR0000SACE (3.12%)
+      - flex_energy_svc:   CUSR0000SEHF (3.26%)
+      - flex_food_home:    CUSR0000SAF11 (8.33%)
+      - flex_new_veh:      CUSR0000SETA01 (4.34%)
+      - flex_used_veh:     CUSR0000SETA02 (2.39%)
+      - flex_apparel:      CPIAPPSL (2.45%)
+      - flex_airfare:      CUSR0000SETG01 (0.85%)
+      - flex_other_goods:  Core Goods (19.18%) minus New/Used Vehicles & Apparel -> 10.00%
+      - residual:          Headline CPI actual MoM minus sum of explicit contributions
+    """
+    head = series_map.get("CPIAUCSL", {})
+    if head.get("status") != "ok":
+        return []
+
+    def to_mom_map(sid):
+        s = series_map.get(sid, {})
+        return {p["date"]: p["mom"] for p in s.get("points", []) if p.get("mom") is not None}
+
+    head_m = to_mom_map("CPIAUCSL")
+    shelter_m = to_mom_map("CUSR0000SAH1")
+    food_away_m = to_mom_map("CUUR0000SEFV")
+    medical_m = to_mom_map("CUSR0000SAM2")
+    motor_ins_m = to_mom_map("CUSR0000SETE")
+    super_m = to_mom_map("CUSR0000SASL2RS")
+
+    eng_comm_m = to_mom_map("CUSR0000SACE")
+    eng_svc_m = to_mom_map("CUSR0000SEHF")
+    food_home_m = to_mom_map("CUSR0000SAF11")
+    new_v_m = to_mom_map("CUSR0000SETA01")
+    used_v_m = to_mom_map("CUSR0000SETA02")
+    apparel_m = to_mom_map("CPIAPPSL")
+    airfare_m = to_mom_map("CUSR0000SETG01")
+    core_goods_m = to_mom_map("CUSR0000SACL1E")
+
+    w_shelter = 0.3546
+    w_food_away = 0.0537
+    w_medical = 0.0674
+    w_motor_ins = 0.0286
+    w_super = 0.2528
+
+    w_eng_comm = 0.0312
+    w_eng_svc = 0.0326
+    w_food_home = 0.0833
+    w_new_v = 0.0434
+    w_used_v = 0.0239
+    w_apparel = 0.0245
+    w_airfare = 0.0085
+    w_core_goods = 0.1918
+
+    rows = []
+    for d in sorted(head_m.keys()):
+        h_val = head_m.get(d)
+        if h_val is None:
+            continue
+
+        # Sticky sub-items
+        c_shelter = shelter_m.get(d, 0.0) * w_shelter
+        c_food_away = food_away_m.get(d, 0.0) * w_food_away
+        c_medical = medical_m.get(d, 0.0) * w_medical
+        c_motor_ins = motor_ins_m.get(d, 0.0) * w_motor_ins
+        c_airfare = airfare_m.get(d, 0.0) * w_airfare
+        c_super_tot = super_m[d] * w_super if d in super_m else (c_medical + c_motor_ins + c_airfare)
+        c_other_svc = c_super_tot - c_medical - c_motor_ins - c_airfare
+
+        # Flexible sub-items
+        c_eng_comm = eng_comm_m.get(d, 0.0) * w_eng_comm
+        c_eng_svc = eng_svc_m.get(d, 0.0) * w_eng_svc
+        c_food_home = food_home_m.get(d, 0.0) * w_food_home
+        c_new_v = new_v_m.get(d, 0.0) * w_new_v
+        c_used_v = used_v_m.get(d, 0.0) * w_used_v
+        c_apparel = apparel_m.get(d, 0.0) * w_apparel
+        c_goods_tot = core_goods_m[d] * w_core_goods if d in core_goods_m else (c_new_v + c_used_v + c_apparel)
+        c_other_goods = c_goods_tot - c_new_v - c_used_v - c_apparel
+
+        sticky_total = c_shelter + c_food_away + c_medical + c_motor_ins + c_other_svc
+        flex_total = c_eng_comm + c_eng_svc + c_food_home + c_new_v + c_used_v + c_apparel + c_airfare + c_other_goods
+        residual = h_val - (sticky_total + flex_total)
+
+        rows.append({
+            "date": d,
+            "headline_mom": round(h_val, 3),
+            "sticky_total": round(sticky_total, 3),
+            "flex_total": round(flex_total, 3),
+            "sticky_shelter": round(c_shelter, 3),
+            "sticky_food_away": round(c_food_away, 3),
+            "sticky_medical": round(c_medical, 3),
+            "sticky_motor_ins": round(c_motor_ins, 3),
+            "sticky_other_svc": round(c_other_svc, 3),
+            "flex_energy_comm": round(c_eng_comm, 3),
+            "flex_energy_svc": round(c_eng_svc, 3),
+            "flex_food_home": round(c_food_home, 3),
+            "flex_new_veh": round(c_new_v, 3),
+            "flex_used_veh": round(c_used_v, 3),
+            "flex_apparel": round(c_apparel, 3),
+            "flex_airfare": round(c_airfare, 3),
+            "flex_other_goods": round(c_other_goods, 3),
+            "residual": round(residual, 3),
+        })
+    return rows
+
+
 def load_institutional_views():
     if os.path.exists(VIEWS_JSON):
         try:
@@ -595,6 +710,8 @@ def main():
 
     if merge_views_only and prev_payload:
         prev_payload["institutional_views"] = load_institutional_views()
+        if prev_payload.get("series"):
+            prev_payload["cpi_attribution"] = compute_cpi_sticky_flex_attribution(prev_payload["series"])
         with open(JSON_OUT, "w", encoding="utf-8") as f:
             json.dump(prev_payload, f, ensure_ascii=False, separators=(",", ":"))
         with open(JS_OUT, "w", encoding="utf-8") as f:
@@ -636,6 +753,7 @@ def main():
     ordered_series = {cfg["id"]: series_map[cfg["id"]] for cfg in SERIES_CONFIG if cfg["id"] in series_map}
     ok_count = sum(1 for s in ordered_series.values() if s.get("status") == "ok")
     attribution = compute_core_attribution(ordered_series)
+    cpi_attribution = compute_cpi_sticky_flex_attribution(ordered_series)
 
     now_utc = datetime.now(timezone.utc)
     now_cn = datetime.now().strftime("%Y-%m-%d %H:%M")
@@ -653,6 +771,7 @@ def main():
         "total_count": len(SERIES_CONFIG),
         "series": ordered_series,
         "core_attribution": attribution,
+        "cpi_attribution": cpi_attribution,
         "institutional_views": load_institutional_views(),
     }
 

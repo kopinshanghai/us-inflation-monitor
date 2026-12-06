@@ -30,11 +30,21 @@
     drilldownSid: "CPILFESL",
     breakevenFreq: "monthly", // monthly | daily
     housingShift: true,
+    attrMode: "all", // all | summary | sticky_only | flex_only
     attrEnabled: {
-      shelter: true,
-      supercore: true,
-      vehicles: true,
-      other_goods: true,
+      sticky_shelter: true,
+      sticky_other_svc: true,
+      sticky_medical: true,
+      sticky_food_away: true,
+      sticky_motor_ins: true,
+      flex_energy_comm: true,
+      flex_energy_svc: true,
+      flex_food_home: true,
+      flex_new_veh: true,
+      flex_used_veh: true,
+      flex_apparel: true,
+      flex_airfare: true,
+      flex_other_goods: true,
       residual: true,
     },
     forecast: {
@@ -709,38 +719,101 @@
   }
 
   function renderAttributionChart() {
-    const raw = DATA.core_attribution || [];
+    const raw = DATA.cpi_attribution || [];
+    if (!raw.length) return;
     const pts = sliceByRange(raw);
     const dates = pts.map((p) => p.date);
 
     const defs = [
-      { key: "shelter", name: "房租 Shelter", color: COLORS.blue },
-      { key: "supercore", name: "超级核心 Supercore", color: COLORS.purple },
-      { key: "vehicles", name: "新旧汽车", color: COLORS.amber },
-      { key: "other_goods", name: "其他核心商品", color: COLORS.cyan },
-      { key: "residual", name: "权重/残差", color: "#cbd5e1" },
+      { key: "sticky_shelter", group: "sticky", name: "[黏性] 房租", color: "#1d4ed8" },
+      { key: "sticky_other_svc", group: "sticky", name: "[黏性] 其他核心服务", color: "#4f46e5" },
+      { key: "sticky_medical", group: "sticky", name: "[黏性] 医疗服务", color: "#7c3aed" },
+      { key: "sticky_food_away", group: "sticky", name: "[黏性] 外出就餐", color: "#0284c7" },
+      { key: "sticky_motor_ins", group: "sticky", name: "[黏性] 汽车保险", color: "#0ea5e9" },
+      { key: "flex_energy_comm", group: "flex", name: "[弹性] 能源商品", color: "#dc2626" },
+      { key: "flex_energy_svc", group: "flex", name: "[弹性] 能源服务", color: "#ea580c" },
+      { key: "flex_food_home", group: "flex", name: "[弹性] 居家食品", color: "#f59e0b" },
+      { key: "flex_new_veh", group: "flex", name: "[弹性] 新车", color: "#d97706" },
+      { key: "flex_used_veh", group: "flex", name: "[弹性] 二手车", color: "#e11d48" },
+      { key: "flex_apparel", group: "flex", name: "[弹性] 服装", color: "#db2777" },
+      { key: "flex_airfare", group: "flex", name: "[弹性] 机票", color: "#f97316" },
+      { key: "flex_other_goods", group: "flex", name: "[弹性] 其他核心商品", color: "#14b8a6" },
+      { key: "residual", group: "other", name: "权重/残差", color: "#cbd5e1" },
     ];
 
-    const series = defs
-      .filter((d) => state.attrEnabled[d.key])
-      .map((d) => ({
+    let series = [];
+    if (state.attrMode === "summary") {
+      series = [
+        {
+          name: "黏性 CPI 合计 (65.3%)",
+          type: "bar",
+          stack: "cpi",
+          barMaxWidth: 22,
+          itemStyle: { color: "#1d4ed8" },
+          data: pts.map((p) => p.sticky_total),
+        },
+        {
+          name: "弹性 CPI 合计 (34.7%)",
+          type: "bar",
+          stack: "cpi",
+          barMaxWidth: 22,
+          itemStyle: { color: "#ea580c" },
+          data: pts.map((p) => p.flex_total),
+        },
+        {
+          name: "权重/残差",
+          type: "bar",
+          stack: "cpi",
+          barMaxWidth: 22,
+          itemStyle: { color: "#cbd5e1" },
+          data: pts.map((p) => p.residual),
+        },
+      ];
+    } else {
+      const enabledDefs = defs.filter((d) => state.attrEnabled[d.key]);
+      series = enabledDefs.map((d) => ({
         name: d.name,
         type: "bar",
-        stack: "core",
-        barMaxWidth: 20,
+        stack: "cpi",
+        barMaxWidth: 22,
         itemStyle: { color: d.color },
         data: pts.map((p) => p[d.key]),
       }));
 
+      // If user selected a subset of items, plot their combined sum as a clear dashed line
+      if (enabledDefs.length > 0 && enabledDefs.length < defs.length) {
+        const sumData = pts.map((p) => {
+          const s = enabledDefs.reduce((acc, d) => acc + (p[d.key] || 0), 0);
+          return Number(s.toFixed(3));
+        });
+        const sumLabel =
+          state.attrMode === "sticky_only"
+            ? "黏性 CPI 贡献合计 (pp)"
+            : state.attrMode === "flex_only"
+            ? "弹性 CPI 贡献合计 (pp)"
+            : "已选分项贡献合计 (pp)";
+        series.push({
+          name: sumLabel,
+          type: "line",
+          smooth: 0.15,
+          showSymbol: false,
+          itemStyle: { color: state.attrMode === "flex_only" ? "#ea580c" : "#1d4ed8" },
+          lineStyle: { width: 2.0, type: "dashed", color: state.attrMode === "flex_only" ? "#ea580c" : "#1d4ed8" },
+          data: sumData,
+          z: 9,
+        });
+      }
+    }
+
     series.push({
-      name: "Core CPI 实际环比 (%)",
+      name: "总体 CPI 实际环比 (%)",
       type: "line",
       smooth: 0.15,
       showSymbol: true,
       symbolSize: 4,
       itemStyle: { color: "#0f172a" },
       lineStyle: { width: 2.2, color: "#0f172a" },
-      data: pts.map((p) => p.core_mom),
+      data: pts.map((p) => p.headline_mom),
       z: 10,
     });
 
@@ -1612,11 +1685,56 @@
       });
     });
 
-    // Attribution toggles
+    // Attribution mode buttons & grouped Sticky/Flexible toggles
+    const syncAttrCheckboxes = () => {
+      document.querySelectorAll("#attrToggles input[type=checkbox]").forEach((chk) => {
+        const on = !!state.attrEnabled[chk.value];
+        chk.checked = on;
+        chk.closest(".pill-check").classList.toggle("active", on);
+      });
+    };
+
+    document.querySelectorAll("#attrModeBtns .range-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#attrModeBtns .range-pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const mode = btn.dataset.mode || "all";
+        state.attrMode = mode;
+        const toggleBox = document.getElementById("attrToggles");
+        if (toggleBox) toggleBox.style.display = mode === "summary" ? "none" : "flex";
+        if (mode === "all") {
+          Object.keys(state.attrEnabled).forEach((k) => (state.attrEnabled[k] = true));
+          syncAttrCheckboxes();
+        } else if (mode === "sticky_only") {
+          Object.keys(state.attrEnabled).forEach((k) => (state.attrEnabled[k] = k.startsWith("sticky_")));
+          syncAttrCheckboxes();
+        } else if (mode === "flex_only") {
+          Object.keys(state.attrEnabled).forEach((k) => (state.attrEnabled[k] = k.startsWith("flex_")));
+          syncAttrCheckboxes();
+        }
+        renderAttributionChart();
+      });
+    });
+
+    document.querySelectorAll("#attrToggles .attr-group-btn").forEach((gbtn) => {
+      gbtn.addEventListener("click", () => {
+        const grp = gbtn.dataset.group;
+        const keys = Object.keys(state.attrEnabled).filter((k) => k.startsWith(grp + "_"));
+        const allOn = keys.every((k) => state.attrEnabled[k]);
+        keys.forEach((k) => (state.attrEnabled[k] = !allOn));
+        state.attrMode = "all";
+        document.querySelectorAll("#attrModeBtns .range-pill").forEach((b) => b.classList.toggle("active", b.dataset.mode === "all"));
+        syncAttrCheckboxes();
+        renderAttributionChart();
+      });
+    });
+
     document.querySelectorAll("#attrToggles input[type=checkbox]").forEach((chk) => {
       chk.addEventListener("change", () => {
         state.attrEnabled[chk.value] = chk.checked;
         chk.closest(".pill-check").classList.toggle("active", chk.checked);
+        state.attrMode = "all";
+        document.querySelectorAll("#attrModeBtns .range-pill").forEach((b) => b.classList.toggle("active", b.dataset.mode === "all"));
         renderAttributionChart();
       });
     });

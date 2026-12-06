@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>美国通胀全景看板 · US Inflation Monitor</title>
-  <link rel="stylesheet" href="assets/styles.css?v=19" />
+  <link rel="stylesheet" href="assets/styles.css?v=20" />
   <script src="assets/echarts.min.js"></script>
-  <script src="data/inflation_data.js?v=19"></script>
+  <script src="data/inflation_data.js?v=20"></script>
 </head>
 <body class="scheme-cn">
   <div class="wrap">
@@ -129,16 +129,41 @@
 
       <div class="chart-box">
         <div class="chart-head">
-          <div class="chart-title">核心 CPI 月度环比贡献拆解（百分点 pp · 黑线为实际 Core CPI 环比）</div>
-          <div class="pill-checks" id="attrToggles">
-            <label class="pill-check active"><input type="checkbox" value="shelter" checked /> 房租 44.6%</label>
-            <label class="pill-check active"><input type="checkbox" value="supercore" checked /> 超级核心 31.0%</label>
-            <label class="pill-check active"><input type="checkbox" value="vehicles" checked /> 汽车 7.5%</label>
-            <label class="pill-check active"><input type="checkbox" value="other_goods" checked /> 其他核心商品</label>
-            <label class="pill-check active"><input type="checkbox" value="residual" checked /> 残差</label>
+          <div class="chart-title">CPI 月度环比贡献拆解：黏性 CPI vs 弹性 CPI（百分点 pp · 黑线为总体 CPI 实际环比）</div>
+          <div class="seg-inline" id="attrModeBtns">
+            <button class="range-pill active" data-mode="all">全部细项</button>
+            <button class="range-pill" data-mode="summary">黏性 vs 弹性汇总</button>
+            <button class="range-pill" data-mode="sticky_only">仅看黏性细项</button>
+            <button class="range-pill" data-mode="flex_only">仅看弹性细项</button>
           </div>
         </div>
-        <div class="chart-canvas" id="chart-core-attribution"></div>
+        <div class="attr-groups" id="attrToggles">
+          <div class="attr-group-row">
+            <button type="button" class="attr-group-btn sticky" data-group="sticky" title="点击全选或取消全部黏性细项">黏性 CPI 65.3%</button>
+            <div class="pill-checks">
+              <label class="pill-check active"><input type="checkbox" data-group="sticky" value="sticky_shelter" checked /><i class="attr-dot" style="background:#1d4ed8"></i> 房租 35.5%</label>
+              <label class="pill-check active"><input type="checkbox" data-group="sticky" value="sticky_other_svc" checked /><i class="attr-dot" style="background:#4f46e5"></i> 其他黏性服务 14.8%</label>
+              <label class="pill-check active"><input type="checkbox" data-group="sticky" value="sticky_medical" checked /><i class="attr-dot" style="background:#7c3aed"></i> 医疗服务 6.7%</label>
+              <label class="pill-check active"><input type="checkbox" data-group="sticky" value="sticky_food_away" checked /><i class="attr-dot" style="background:#0284c7"></i> 外出就餐 5.4%</label>
+              <label class="pill-check active"><input type="checkbox" data-group="sticky" value="sticky_motor_ins" checked /><i class="attr-dot" style="background:#0ea5e9"></i> 汽车保险 2.9%</label>
+            </div>
+          </div>
+          <div class="attr-group-row">
+            <button type="button" class="attr-group-btn flex" data-group="flex" title="点击全选或取消全部弹性细项">弹性 CPI 34.7%</button>
+            <div class="pill-checks">
+              <label class="pill-check active"><input type="checkbox" data-group="flex" value="flex_energy_comm" checked /><i class="attr-dot" style="background:#dc2626"></i> 能源商品 3.1%</label>
+              <label class="pill-check active"><input type="checkbox" data-group="flex" value="flex_energy_svc" checked /><i class="attr-dot" style="background:#ea580c"></i> 能源服务 3.3%</label>
+              <label class="pill-check active"><input type="checkbox" data-group="flex" value="flex_food_home" checked /><i class="attr-dot" style="background:#f59e0b"></i> 居家食品 8.3%</label>
+              <label class="pill-check active"><input type="checkbox" data-group="flex" value="flex_new_veh" checked /><i class="attr-dot" style="background:#d97706"></i> 新车 4.3%</label>
+              <label class="pill-check active"><input type="checkbox" data-group="flex" value="flex_used_veh" checked /><i class="attr-dot" style="background:#e11d48"></i> 二手车 2.4%</label>
+              <label class="pill-check active"><input type="checkbox" data-group="flex" value="flex_apparel" checked /><i class="attr-dot" style="background:#db2777"></i> 服装 2.5%</label>
+              <label class="pill-check active"><input type="checkbox" data-group="flex" value="flex_airfare" checked /><i class="attr-dot" style="background:#f97316"></i> 机票 0.9%</label>
+              <label class="pill-check active"><input type="checkbox" data-group="flex" value="flex_other_goods" checked /><i class="attr-dot" style="background:#14b8a6"></i> 其他核心商品 10.0%</label>
+              <label class="pill-check active"><input type="checkbox" data-group="other" value="residual" checked /><i class="attr-dot" style="background:#cbd5e1"></i> 残差</label>
+            </div>
+          </div>
+        </div>
+        <div class="chart-canvas" id="chart-core-attribution" style="height: 330px;"></div>
       </div>
 
       <div class="section-subhead">
@@ -404,6 +429,6 @@
   </div>
 
   <div class="toast" id="toast">已复制到剪贴板</div>
-  <script src="assets/app.js?v=19"></script>
+  <script src="assets/app.js?v=20"></script>
 </body>
 </html>
