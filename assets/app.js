@@ -211,6 +211,7 @@
       });
     }
 
+    const hasLineSeries = series.some((s) => !s.type || s.type === "line");
     const enrichedSeries = series.map((s, idx) => {
       const copy = Object.assign(
         {
@@ -223,6 +224,35 @@
         },
         s
       );
+      if (copy.type === "line" && copy.endLabel === undefined) {
+        const lineColor = (copy.itemStyle && copy.itemStyle.color) || (copy.lineStyle && copy.lineStyle.color) || "#334155";
+        const isRightAxis = copy.yAxisIndex === 1;
+        const unitStr = isRightAxis ? String(dualY || "") : String(yName || "");
+        const fmtEndVal = (val) => {
+          if (val === null || val === undefined || Number.isNaN(Number(val))) return "";
+          const n = Number(val);
+          if (unitStr.includes("$")) return `$${n.toFixed(1)}`;
+          if (unitStr.includes("千套")) return `${Math.round(n)}`;
+          return `${n.toFixed(2)}%`;
+        };
+        copy.endLabel = {
+          show: true,
+          distance: dualY ? -4 : 6,
+          align: dualY ? "right" : "left",
+          verticalAlign: dualY ? "bottom" : "middle",
+          fontSize: 10.5,
+          fontWeight: 600,
+          color: lineColor,
+          backgroundColor: "rgba(255, 255, 255, 0.88)",
+          padding: [1, 3],
+          borderRadius: 3,
+          formatter: (params) => {
+            const v = Array.isArray(params.value) ? params.value[1] : params.value;
+            return fmtEndVal(v);
+          },
+        };
+        copy.labelLayout = { moveOverlap: "shiftY" };
+      }
       if (idx === 0 && targetLine !== null) {
         const refLabel = targetLabel || (targetLine === 2.0 ? "Fed 2% Target" : `参考线 ${targetLine}%`);
         copy.markLine = {
@@ -267,7 +297,7 @@
       },
       grid: {
         left: 52,
-        right: dualY ? 56 : targetLine !== null ? 86 : 18,
+        right: dualY ? 60 : targetLine !== null ? 90 : hasLineSeries ? 62 : 18,
         top:
           series.length >= 10
             ? 78
