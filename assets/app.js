@@ -26,6 +26,7 @@
     range: "5Y", // 1Y | 3Y | 5Y | 10Y | MAX
     heatmapYear: null, // defaults to latest available year (current year)
     heatmapCollapsed: new Set(["CUSR0000SAS4"]), // default: show 5 levels (depth 0..4), fold level-6 items under Transportation Services
+    compCollapsed: new Set(["CUSR0000SAS4"]), // default: show 5 levels in CPI panorama monitor table
     momentumSid: "CPILFESL",
     drilldownSid: "CPILFESL",
     breakevenFreq: "monthly", // monthly | daily
@@ -823,95 +824,138 @@
     );
   }
 
+  // Official BLS CPI-U hierarchical tree (depths 0..5 -> 6 levels total; matches BLS Table 1 & Relative Importance)
+  const BLS_CPI_TREE = [
+    { sid: "CPIAUCSL", parent: null, level: 0, label: "总体 CPI (All items)" },
+    { sid: "CPILFESL", parent: "CPIAUCSL", level: 1, label: "核心 CPI (All items less food and energy)" },
+    { sid: "CUSR0000SASLE", parent: "CPILFESL", level: 2, label: "核心服务 (Services less energy services)" },
+    { sid: "CUSR0000SAH1", parent: "CUSR0000SASLE", level: 3, label: "房租 (Shelter)" },
+    { sid: "CUSR0000SEHC", parent: "CUSR0000SAH1", level: 4, label: "业主等价租金 (OER)" },
+    { sid: "CUSR0000SEHA", parent: "CUSR0000SAH1", level: 4, label: "主要居所租金 (Rent of primary residence)" },
+    { sid: "CUSR0000SASL2RS", parent: "CUSR0000SASLE", level: 3, label: "超级核心服务 (Services less rent of shelter)" },
+    { sid: "CUSR0000SAS4", parent: "CUSR0000SASL2RS", level: 4, label: "交通服务 (Transportation services)" },
+    { sid: "CUSR0000SETE", parent: "CUSR0000SAS4", level: 5, label: "汽车保险 (Motor vehicle insurance)" },
+    { sid: "CUSR0000SETG01", parent: "CUSR0000SAS4", level: 5, label: "机票 (Airline fares)" },
+    { sid: "CUSR0000SAM2", parent: "CUSR0000SASL2RS", level: 4, label: "医疗服务 (Medical care services)" },
+    { sid: "CUSR0000SACL1E", parent: "CPILFESL", level: 2, label: "核心商品 (Commodities less food and energy)" },
+    { sid: "CUSR0000SETA01", parent: "CUSR0000SACL1E", level: 3, label: "新车 (New vehicles)" },
+    { sid: "CUSR0000SETA02", parent: "CUSR0000SACL1E", level: 3, label: "二手车与卡车 (Used cars and trucks)" },
+    { sid: "CPIAPPSL", parent: "CUSR0000SACL1E", level: 3, label: "服装 (Apparel)" },
+    { sid: "CPIUFDSL", parent: "CPIAUCSL", level: 1, label: "食品 (Food)" },
+    { sid: "CUSR0000SAF11", parent: "CPIUFDSL", level: 2, label: "居家食品 (Food at home)" },
+    { sid: "CUSR0000SAF115", parent: "CUSR0000SAF11", level: 3, label: "其他居家食品 (Other food at home)" },
+    { sid: "CUSR0000SAF112", parent: "CUSR0000SAF11", level: 3, label: "肉禽鱼蛋 (Meats, poultry, fish, and eggs)" },
+    { sid: "CUSR0000SAF113", parent: "CUSR0000SAF11", level: 3, label: "果蔬 (Fruits and vegetables)" },
+    { sid: "CUSR0000SAF111", parent: "CUSR0000SAF11", level: 3, label: "谷物与烘焙 (Cereals and bakery products)" },
+    { sid: "CUSR0000SAF114", parent: "CUSR0000SAF11", level: 3, label: "非酒精饮料 (Nonalcoholic beverages)" },
+    { sid: "CUSR0000SEFJ", parent: "CUSR0000SAF11", level: 3, label: "乳制品 (Dairy and related products)" },
+    { sid: "CUUR0000SEFV", parent: "CPIUFDSL", level: 2, label: "外出就餐 (Food away from home)" },
+    { sid: "CUUR0000SEFV02", parent: "CUUR0000SEFV", level: 3, label: "快餐与简餐 (Limited service meals)" },
+    { sid: "CUUR0000SEFV01", parent: "CUUR0000SEFV", level: 3, label: "全服务餐厅 (Full service meals)" },
+    { sid: "CPIENGSL", parent: "CPIAUCSL", level: 1, label: "能源 (Energy)" },
+    { sid: "CUSR0000SEHF", parent: "CPIENGSL", level: 2, label: "能源服务 (Energy services)" },
+    { sid: "CUSR0000SEHF01", parent: "CUSR0000SEHF", level: 3, label: "电力 (Electricity)" },
+    { sid: "CUSR0000SEHF02", parent: "CUSR0000SEHF", level: 3, label: "管道燃气服务 (Utility piped gas service)" },
+    { sid: "CUSR0000SACE", parent: "CPIENGSL", level: 2, label: "能源商品 (Energy commodities)" },
+    { sid: "CUSR0000SETB01", parent: "CUSR0000SACE", level: 3, label: "汽油（全部类型）(Gasoline, all types)" },
+    { sid: "CUUR0000SEHE01", parent: "CUSR0000SACE", level: 3, label: "取暖油 (Fuel oil)" },
+  ];
+
   function renderComponentsTable(filterText = "") {
     const tbody = document.getElementById("componentsTbody");
+    if (!tbody) return;
     tbody.innerHTML = "";
 
-    const groups = [
-      { label: "总体与核心基准", sids: ["CPIAUCSL", "CPILFESL"] },
-      {
-        label: "核心服务（房租与超级核心）",
-        sids: [
-          "CUSR0000SASLE",
-          "CUSR0000SAH1",
-          "CUSR0000SEHC",
-          "CUSR0000SEHA",
-          "CUSR0000SASL2RS",
-          "CUSR0000SAM2",
-          "CUSR0000SAS4",
-          "CUSR0000SETE",
-          "CUSR0000SETG01",
-        ],
-      },
-      {
-        label: "核心商品",
-        sids: ["CUSR0000SACL1E", "CUSR0000SETA01", "CUSR0000SETA02", "CPIAPPSL"],
-      },
-      {
-        label: "非核心（食品与能源）",
-        sids: ["CPIUFDSL", "CUSR0000SAF11", "CUUR0000SEFV", "CPIENGSL", "CUSR0000SEHF", "CUSR0000SACE"],
-      },
-    ];
+    const tree = BLS_CPI_TREE.filter((node) => {
+      const s = getSeries(node.sid);
+      return s && s.status === "ok" && s.latest;
+    });
+
+    const hasChildren = new Set();
+    const nodeBySid = {};
+    tree.forEach((n) => {
+      nodeBySid[n.sid] = n;
+      if (n.parent) hasChildren.add(n.parent);
+    });
 
     const q = filterText.trim().toLowerCase();
 
-    groups.forEach((grp) => {
-      const matched = grp.sids.filter((sid) => {
-        const s = getSeries(sid);
-        if (!s || s.status !== "ok" || !s.latest) return false;
-        const meta = s.meta;
-        if (q && !(meta.name.toLowerCase().includes(q) || meta.en.toLowerCase().includes(q) || sid.toLowerCase().includes(q))) {
-          return false;
-        }
-        return true;
-      });
-      if (!matched.length) return;
+    const isVisible = (node) => {
+      if (q) return true;
+      let cur = node.parent;
+      while (cur) {
+        if (state.compCollapsed.has(cur)) return false;
+        cur = nodeBySid[cur] ? nodeBySid[cur].parent : null;
+      }
+      return true;
+    };
 
-      if (!q) {
-        const divTr = document.createElement("tr");
-        divTr.className = "divider";
-        divTr.innerHTML = `<td colspan="9">${grp.label}</td>`;
-        tbody.appendChild(divTr);
+    tree.forEach((node) => {
+      const sid = node.sid;
+      const s = getSeries(sid);
+      const meta = s.meta;
+      if (q) {
+        const hay = `${node.label} ${meta.name} ${meta.en} ${sid}`.toLowerCase();
+        if (!hay.includes(q)) return;
+      }
+      if (!isVisible(node)) return;
+
+      const cur = s.latest;
+      const prev = s.prev || {};
+      const preMean = s.pre_covid ? s.pre_covid.mom_mean : null;
+      const yoyPt = cur.yoy !== null && cur.yoy !== undefined ? cur : latestValidPoint(s, "yoy");
+      const yoyVal = yoyPt ? yoyPt.yoy : null;
+      const yoyTag = cur.yoy === null && yoyPt ? `<span class="sa-tag" title="因2025-10缺数，展示最近有效同比 ${yoyPt.date}">${yoyPt.date.slice(2)}</span>` : "";
+
+      const tr = document.createElement("tr");
+      if (sid === state.drilldownSid) tr.className = "selected";
+
+      const isParent = hasChildren.has(sid);
+      const isFolded = state.compCollapsed.has(sid);
+      const padLeft = 8 + node.level * 16;
+      const toggleHtml = isParent && !q
+        ? `<button type="button" class="hm-toggle" data-sid="${sid}" title="${isFolded ? "展开下级" : "收起下级"}">${isFolded ? "▸" : "▾"}</button>`
+        : `<span class="hm-leaf-dot">${node.level > 0 ? "└" : ""}</span>`;
+      const weightStyle = node.level <= 1 ? "font-weight:700;color:var(--brand);" : node.level === 2 ? "font-weight:600;color:#1e293b;" : "font-weight:400;color:#334155;";
+
+      const momCls = cur.mom !== null && preMean !== null ? (cur.mom > preMean + 0.12 ? "up" : cur.mom < preMean - 0.12 ? "down" : "") : "";
+      const yoyCls = yoyVal !== null ? (yoyVal >= 3.2 ? "up" : yoyVal <= 1.8 ? "down" : "") : "";
+      const pct5y = calcPercentile5Y(s, "yoy");
+      const pctCls = pct5y !== null ? (pct5y >= 70 ? "pct-high" : pct5y <= 30 ? "pct-low" : "pct-mid") : "";
+
+      tr.innerHTML = `
+        <td style="padding-left:${padLeft}px;${weightStyle}">${toggleHtml}${node.label}<span class="sa-tag">${meta.sa}</span></td>
+        <td class="num">${meta.cpi_weight !== null && meta.cpi_weight !== undefined ? meta.cpi_weight.toFixed(1) + "%" : "—"}</td>
+        <td class="num ${momCls}">${fmtSigned(cur.mom, 2, "%")}</td>
+        <td class="num">${fmtSigned(prev.mom, 2, "%")}</td>
+        <td class="num">${fmt(cur.saar_3m, 2, "%")}</td>
+        <td class="num">${fmt(cur.saar_6m, 2, "%")}</td>
+        <td class="num ${yoyCls}">${fmt(yoyVal, 2, "%")}${yoyTag}</td>
+        <td class="num">${fmtSigned(preMean, 2, "%")}</td>
+        <td class="num">${pct5y !== null ? `<span class="pct-badge ${pctCls}">${pct5y}%</span>` : "—"}</td>
+      `;
+
+      const tBtn = tr.querySelector(".hm-toggle");
+      if (tBtn) {
+        tBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (state.compCollapsed.has(sid)) {
+            state.compCollapsed.delete(sid);
+          } else {
+            state.compCollapsed.add(sid);
+          }
+          document.querySelectorAll("#compTreeBtns .range-pill").forEach((b) => b.classList.remove("active"));
+          renderComponentsTable(filterText);
+        });
       }
 
-      matched.forEach((sid) => {
-        const s = getSeries(sid);
-        const meta = s.meta;
-        const cur = s.latest;
-        const prev = s.prev || {};
-        const preMean = s.pre_covid ? s.pre_covid.mom_mean : null;
-        const yoyPt = cur.yoy !== null && cur.yoy !== undefined ? cur : latestValidPoint(s, "yoy");
-        const yoyVal = yoyPt ? yoyPt.yoy : null;
-        const yoyTag = cur.yoy === null && yoyPt ? `<span class="sa-tag" title="因2025-10缺数，展示最近有效同比 ${yoyPt.date}">${yoyPt.date.slice(2)}</span>` : "";
-
-        const tr = document.createElement("tr");
-        if (sid === state.drilldownSid) tr.className = "selected";
-
-        const momCls = cur.mom !== null && preMean !== null ? (cur.mom > preMean + 0.12 ? "up" : cur.mom < preMean - 0.12 ? "down" : "") : "";
-        const yoyCls = yoyVal !== null ? (yoyVal >= 3.2 ? "up" : yoyVal <= 1.8 ? "down" : "") : "";
-        const pct5y = calcPercentile5Y(s, "yoy");
-        const pctCls = pct5y !== null ? (pct5y >= 70 ? "pct-high" : pct5y <= 30 ? "pct-low" : "pct-mid") : "";
-
-        tr.innerHTML = `
-          <td>${meta.name}<span class="sa-tag">${meta.sa}</span></td>
-          <td class="num">${meta.core_weight ? meta.core_weight.toFixed(1) + "%" : "—"}</td>
-          <td class="num ${momCls}">${fmtSigned(cur.mom, 2, "%")}</td>
-          <td class="num">${fmtSigned(prev.mom, 2, "%")}</td>
-          <td class="num">${fmt(cur.saar_3m, 2, "%")}</td>
-          <td class="num">${fmt(cur.saar_6m, 2, "%")}</td>
-          <td class="num ${yoyCls}">${fmt(yoyVal, 2, "%")}${yoyTag}</td>
-          <td class="num">${fmtSigned(preMean, 2, "%")}</td>
-          <td class="num">${pct5y !== null ? `<span class="pct-badge ${pctCls}">${pct5y}%</span>` : "—"}</td>
-        `;
-
-        tr.addEventListener("click", () => {
-          state.drilldownSid = sid;
-          tbody.querySelectorAll("tr").forEach((r) => r.classList.remove("selected"));
-          tr.classList.add("selected");
-          renderComponentDrilldown(sid);
-        });
-        tbody.appendChild(tr);
+      tr.addEventListener("click", () => {
+        state.drilldownSid = sid;
+        tbody.querySelectorAll("tr").forEach((r) => r.classList.remove("selected"));
+        tr.classList.add("selected");
+        renderComponentDrilldown(sid);
       });
+      tbody.appendChild(tr);
     });
   }
 
@@ -1775,6 +1819,36 @@
         renderComponentsTable(e.target.value);
       });
     }
+
+    // Component tree quick expand / collapse buttons
+    document.querySelectorAll("#compTreeBtns .range-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#compTreeBtns .range-pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const act = btn.dataset.action;
+        if (act === "expand") {
+          state.compCollapsed.clear();
+        } else if (act === "default5") {
+          state.compCollapsed = new Set(["CUSR0000SAS4"]);
+        } else if (act === "collapse") {
+          state.compCollapsed = new Set([
+            "CPILFESL",
+            "CUSR0000SASLE",
+            "CUSR0000SAH1",
+            "CUSR0000SASL2RS",
+            "CUSR0000SAS4",
+            "CUSR0000SACL1E",
+            "CPIUFDSL",
+            "CUSR0000SAF11",
+            "CUUR0000SEFV",
+            "CPIENGSL",
+            "CUSR0000SEHF",
+            "CUSR0000SACE",
+          ]);
+        }
+        renderComponentsTable(compSearch ? compSearch.value : "");
+      });
+    });
 
     // Breakeven freq
     document.querySelectorAll("#breakevenFreqSelector .range-pill").forEach((btn) => {

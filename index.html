@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>美国通胀全景看板 · US Inflation Monitor</title>
-  <link rel="stylesheet" href="assets/styles.css?v=21" />
+  <link rel="stylesheet" href="assets/styles.css?v=22" />
   <script src="assets/echarts.min.js"></script>
-  <script src="data/inflation_data.js?v=21"></script>
+  <script src="data/inflation_data.js?v=22"></script>
 </head>
 <body class="scheme-cn">
   <div class="wrap">
@@ -166,15 +166,20 @@
         <div class="chart-canvas" id="chart-core-attribution" style="height: 330px;"></div>
       </div>
 
-      <div class="section-subhead">
-        <span>CPI 核心与非核心分项全景监测表（SA 季调 · 点击任意行实时下钻走势）</span>
+      <div class="section-subhead" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <span>CPI 核心与非核心分项全景监测表（BLS 官方层级与权重 · 点击 ▾/▸ 折叠展开 · 点击行下钻走势）</span>
+        <div class="seg-inline" id="compTreeBtns">
+          <button class="range-pill active" data-action="default5">默认 5 层</button>
+          <button class="range-pill" data-action="expand">全部展开</button>
+          <button class="range-pill" data-action="collapse">仅看大类</button>
+        </div>
       </div>
       <div class="table-scroll">
         <table class="overview-table" id="componentsTable">
           <thead>
             <tr>
-              <th>分项指标</th>
-              <th class="num">核心权重</th>
+              <th>BLS 官方分项层级</th>
+              <th class="num">CPI 权重</th>
               <th class="num">最新 MoM</th>
               <th class="num">前月 MoM</th>
               <th class="num">3M 年化</th>
@@ -466,6 +471,6 @@
   </div>
 
   <div class="toast" id="toast">已复制到剪贴板</div>
-  <script src="assets/app.js?v=21"></script>
+  <script src="assets/app.js?v=22"></script>
 </body>
 </html>
