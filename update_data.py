@@ -124,7 +124,7 @@ def fetch_fred_csv(series_id: str) -> str:
     for attempt in range(4):
         try:
             res = subprocess.run(
-                ["curl", "-fsSL", "--max-time", "30", url],
+                ["curl", "-4", "-fsSL", "--max-time", "25", url],
                 capture_output=True,
                 text=True,
                 check=True,
@@ -696,6 +696,7 @@ def main():
     os.makedirs(DATA_DIR, exist_ok=True)
     retry_failed_only = "--retry-failed" in sys.argv
     merge_views_only = "--merge-views" in sys.argv
+    refresh_non_cpi = "--refresh-non-cpi" in sys.argv
 
     prev_payload = {}
     prev_series = {}
@@ -727,11 +728,19 @@ def main():
             if prev_series.get(cfg["id"], {}).get("status") != "ok"
         ]
         print(f"Retrying {len(targets)} previously failed series from FRED...")
+    elif refresh_non_cpi and prev_series:
+        non_cpi_ids = {
+            "PCEPI", "PCEPILFE", "PCETRIM12M159SFRBDAL", "PCETRIM6M680SFRBDAL", "PCETRIM1M158SFRBDAL",
+            "PPIFIS", "PPIFES", "T5YIE", "T10YIE", "T5YIFR", "DFII10", "FEDFUNDS",
+            "MICH", "EXPINF1YR", "EXPINF5YR", "EXPINF10YR", "GASREGW", "HOUST5F", "UNDCON5MUSA", "CSUSHPINSA", "DCOILWTICO",
+        }
+        targets = [cfg for cfg in SERIES_CONFIG if cfg["id"] in non_cpi_ids]
+        print(f"Refreshing {len(targets)} non-CPI official/exchange series from FRED...")
     else:
         targets = SERIES_CONFIG
         print(f"Fetching {len(targets)} official series from FRED...")
 
-    series_map = dict(prev_series) if retry_failed_only else {}
+    series_map = dict(prev_series) if (retry_failed_only or refresh_non_cpi) else {}
     err_list = []
 
     if targets:
