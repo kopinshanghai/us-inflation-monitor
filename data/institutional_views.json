@@ -1,6 +1,6 @@
 {
-  "week_label": "2026-W51",
-  "as_of": "2026-12-20",
+  "week_label": "2026-W52",
+  "as_of": "2026-12-21",
   "note": "仅收录官方央行/联储模型与头部华尔街投行/资管公开发布的最新周度观点与量化预测，每周六 10:00 自动更新并完整披露研报来源。",
   "nowcast_highlights": [
     {
@@ -107,17 +107,17 @@
       "category_label": "华尔街投行",
       "stance": "neutral_hawk",
       "stance_label": "中性偏鹰（前移紧缩）",
-      "date": "2026-12-17",
-      "report_title": "US Economics Weekly — Core PPI Upside & Updated Fed Tightening Timeline (Dec 2026)",
+      "date": "2026-12-21",
+      "report_title": "US Economics — Nov PCE Preview (Dec 23) & Fed Tightening Timeline (Dec 2026)",
       "core_pce_2026": 3.0,
       "core_pce_2027": 2.4,
-      "cpi_near": "核心PPI环比+0.4%/同比4.9%强化短期服务黏性",
-      "fed_call": "核心PPI超预期叠加威廉姆斯偏鹰表态，前移部分紧缩预期",
-      "summary": "12 月 15 日核心 PPI 环比大涨 +0.4%（同比升至 4.9%）且纽约联储主席威廉姆斯释放谨慎信号后，高盛本周前移了部分美联储紧缩时间表；但中长期仍维持 2027 年核心 PCE 回落至 2.4%、低于联储 2.7% 预测的基准判断。",
+      "cpi_near": "前瞻11月核心PCE +0.20%–0.25% MoM / 3.3%–3.4% YoY",
+      "fed_call": "核心PPI超预期后前移紧缩预期，周三11月PCE为关键检验",
+      "summary": "本周三（12 月 23 日）美国将公布 11 月官方 PCE，高盛等头部投行前瞻预计 11 月核心 PCE 环比 +0.20%–+0.25%、同比维持 3.3%–3.4% 高位；此前 11 月核心 PPI 跳升（+0.4% MoM / 4.9% YoY）已促使高盛前移部分紧缩预期，但中长期仍看 2027 底核心 PCE 降至 2.4%。",
       "key_points": [
-        "11月核心 PPI 超预期大涨 +0.4% MoM（同比 4.9%），凸显批发服务价格黏性",
-        "高盛本周前移部分美联储紧缩路径预期，反映强劲经济与服务通胀压力",
-        "中长期仍认为 2027 年底核心 PCE 将降至 2.4%，较联储新 SEP 的 2.7% 更温和"
+        "12月23日 11月 PCE 前瞻：核心 PCE 环比 +0.20%–+0.25%（同比 3.3%–3.4%），总体 PCE 同比 ~3.7%",
+        "11月核心 PPI 环比大涨 +0.4%（同比 4.9%），已促使高盛前移部分美联储紧缩路径",
+        "中长期仍维持 2027 年底核心 PCE 降至 2.4% 的判断（低于联储 12 月 SEP 的 2.7%）"
       ],
       "source_url": "https://www.goldmansachs.com/insights/goldman-sachs-research"
     },
