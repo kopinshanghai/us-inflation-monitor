@@ -118,6 +118,72 @@ def round_or_none(val, digits=2):
     return round(val, digits)
 
 
+def load_fred_api_key() -> str:
+    key = os.environ.get("FRED_API_KEY", "").strip()
+    if key:
+        return key
+    env_path = os.path.join(BASE_DIR, ".env")
+    if os.path.exists(env_path):
+        try:
+            with open(env_path, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if line.startswith("FRED_API_KEY="):
+                        return line.split("=", 1)[1].strip().strip('"').strip("'")
+        except Exception:
+            pass
+    return ""
+
+
+FRED_API_KEY = load_fred_api_key()
+
+
+def fetch_fred_api_rows(series_id: str, api_key: str):
+    """Fetch observations from the official FRED JSON API (api.stlouisfed.org)."""
+    url = (
+        f"https://api.stlouisfed.org/fred/series/observations"
+        f"?series_id={series_id}&api_key={api_key}&file_type=json&observation_start=2012-01-01"
+    )
+    last_err = None
+    for attempt in range(3):
+        try:
+            res = subprocess.run(
+                ["curl", "-4", "-fsSL", "--max-time", "15", url],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            payload = json.loads(res.stdout)
+            obs = payload.get("observations")
+            if isinstance(obs, list):
+                rows = []
+                for item in obs:
+                    dt_str = (item.get("date") or "").strip()
+                    val_str = (item.get("value") or "").strip()
+                    if not dt_str or not val_str or val_str == ".":
+                        continue
+                    try:
+                        rows.append((dt_str, float(val_str)))
+                    except ValueError:
+                        continue
+                rows.sort(key=lambda x: x[0])
+                return rows
+        except Exception as e:
+            last_err = e
+        if attempt < 2:
+            time.sleep(0.8 * (attempt + 1))
+    raise last_err or RuntimeError(f"FRED API failed for {series_id}")
+
+
+def fetch_fred_rows(series_id: str):
+    if FRED_API_KEY:
+        try:
+            return fetch_fred_api_rows(series_id, FRED_API_KEY)
+        except Exception:
+            pass
+    return parse_csv_rows(fetch_fred_csv(series_id))
+
+
 def fetch_fred_csv(series_id: str) -> str:
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
     last_err = None
@@ -454,8 +520,7 @@ def fetch_one(cfg):
             raw_rows = fetch_bls_rows(sid)
         else:
             try:
-                csv_text = fetch_fred_csv(sid)
-                raw_rows = parse_csv_rows(csv_text)
+                raw_rows = fetch_fred_rows(sid)
             except Exception:
                 # Fallback to official BLS API for CUSR/CUUR series not mirrored on FRED
                 if sid.startswith(("CUSR", "CUUR")):
@@ -467,7 +532,7 @@ def fetch_one(cfg):
         # regulated exchange feed has strictly newer dates, append the newer tail.
         if cfg.get("fresh_fred"):
             try:
-                extra_rows = parse_csv_rows(fetch_fred_csv(cfg["fresh_fred"]))
+                extra_rows = fetch_fred_rows(cfg["fresh_fred"])
                 if cfg["kind"] == "daily_rate":
                     # Use the full daily official series directly when daily_rate is expected
                     if extra_rows and (not raw_rows or extra_rows[-1][0] >= raw_rows[-1][0]):
